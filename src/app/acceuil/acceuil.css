@@ -1,0 +1,62 @@
+/* src/app/accueil/accueil.component.css */
+
+/* Utiliser une police de caractère Google (Roboto) */
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap');
+
+/* Styles globaux pour la page */
+.main-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  padding: 20px;
+  font-family: 'Roboto', sans-serif;
+  background-color: #f8f9fa; /* Un gris très clair */
+}
+
+.logo {
+  font-size: 2.5rem;
+  font-weight: 500;
+  color: #5f6368; /* Un gris de texte typique de Google */
+  margin-bottom: 40px;
+}
+
+/* Grille des options */
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+  max-width: 900px;
+  width: 100%;
+}
+
+/* Style des cartes d'options */
+.option-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 30px 20px;
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+  transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+  text-decoration: none;
+  color: #3c4043;
+}
+
+.option-card:hover {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.16), 0 4px 8px rgba(0, 0, 0, 0.23);
+  transform: translateY(-5px); /* Effet de légère élévation */
+}
+
+.card-icon {
+  font-size: 3rem;
+  margin-bottom: 15px;
+}
+
+.card-text {
+  font-size: 1.1rem;
+  font-weight: 500;
+}
