@@ -28,8 +28,14 @@
     "@angular/forms": "^20.2.0",
     "@angular/platform-browser": "^20.2.0",
     "@angular/router": "^20.2.0",
+    "@ng-bootstrap/ng-bootstrap": "^19.0.1",
+    "angular-calendar": "^0.32.0",
+    "angularx-flatpickr": "^8.1.0",
+    "date-fns": "^4.1.0",
+    "flatpickr": "^4.6.13",
     "rxjs": "~7.8.0",
-    "tslib": "^2.3.0"
+    "tslib": "^2.3.0",
+    "zone.js": "^0.15.1"
   },
   "devDependencies": {
     "@angular/build": "^20.2.2",
@@ -43,5 +49,11 @@
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
     "typescript": "~5.9.2"
-  }
+  },
+  "files": [
+    "src/main.ts"
+  ],
+  "include": [
+    "src/**/*.d.ts"
+  ]
 }
