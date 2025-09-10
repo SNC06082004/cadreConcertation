@@ -8,14 +8,14 @@
         [(viewDate)]="viewDate"
         (viewDateChange)="closeOpenMonthViewDay()"
       >
-        Previous
+        Précédents
       </div>
       <div
         class="btn btn-outline-secondary"
         mwlCalendarToday
         [(viewDate)]="viewDate"
       >
-        Today
+        Aujourd'hui  
       </div>
       <div
         class="btn btn-primary"
@@ -24,7 +24,7 @@
         [(viewDate)]="viewDate"
         (viewDateChange)="closeOpenMonthViewDay()"
       >
-        Next
+        suivants
       </div>
     </div>
   </div>
@@ -38,21 +38,21 @@
         (click)="setView(CalendarView.Month)"
         [class.active]="view === CalendarView.Month"
       >
-        Month
+        Mois
       </div>
       <div
         class="btn btn-primary"
         (click)="setView(CalendarView.Week)"
         [class.active]="view === CalendarView.Week"
       >
-        Week
+        Semaine
       </div>
       <div
         class="btn btn-primary"
         (click)="setView(CalendarView.Day)"
         [class.active]="view === CalendarView.Day"
       >
-        Day
+        Jours
       </div>
     </div>
   </div>
@@ -62,6 +62,8 @@
   @switch (view) { @case (CalendarView.Month) {
   <mwl-calendar-month-view
     [viewDate]="viewDate"
+    [locale]="locale"
+    [weekStartsOn]="1"
     [events]="events"
     [refresh]="refresh"
     [activeDayIsOpen]="activeDayIsOpen"
@@ -72,10 +74,13 @@
   } @case (CalendarView.Week) {
   <mwl-calendar-week-view
     [viewDate]="viewDate"
+    [locale]="locale"
+    [weekStartsOn]="1"
     [events]="events"
     [refresh]="refresh"
     (eventClicked)="handleEvent('Clicked', $event.event)"
     (eventTimesChanged)="eventTimesChanged($event)"
+    
   />
   } @case (CalendarView.Day) {
   <mwl-calendar-day-view
@@ -93,9 +98,9 @@
 <br /><br /><br />
 
 <h3>
-  Edit events
+  Editer vos évènements
   <button class="btn btn-primary float-end" (click)="addEvent()">
-    Add new
+    ajouter
   </button>
   <div class="clearfix"></div>
 </h3>
@@ -104,12 +109,12 @@
   <table class="table table-bordered">
     <thead>
       <tr>
-        <th>Title</th>
-        <th>Primary color</th>
+        <th>Titre</th>
+        <th>Legende</th>
         <th>Secondary + text color</th>
-        <th>Starts at</th>
-        <th>Ends at</th>
-        <th>Remove</th>
+        <th>Editer le</th>
+        <th>Fixer le</th>
+        <th>supprimer</th>
       </tr>
     </thead>
 
@@ -146,6 +151,7 @@
         </td>
         <td>
           <input
+            [disabled]="true"
             class="form-control"
             type="text"
             mwlFlatpickr

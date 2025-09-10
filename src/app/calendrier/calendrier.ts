@@ -5,6 +5,8 @@ import {
   TemplateRef,
   inject,
 } from '@angular/core';
+import { WeekViewHour } from 'calendar-utils';
+
 import {
   startOfDay,
   endOfDay,
@@ -84,6 +86,7 @@ const color: Record<string, EventColor> = {
     JsonPipe,
     CalendarDatePipe,
     FlatpickrDirective,
+    
   ],
   providers: [
     provideFlatpickrDefaults(),
@@ -96,7 +99,11 @@ export class Calendrier {
       primary: '#1e90ff',
       secondary: '#D1E8FF'
     }
-  };
+  }
+
+  locale: string = 'fr';
+  weekStartsOn:number= 1; 
+
   @ViewChild('modalContent', { static: true }) modalContent: TemplateRef<any> | undefined;
 
   view: CalendarView = CalendarView.Month;
