@@ -1,0 +1,95 @@
+<div class="container mx-auto p-4">
+  <h1 class="text-2xl font-bold mb-4">Gestion des Agents</h1>
+
+  <!-- Barre de recherche -->
+  <div class="mb-4">
+    <input 
+      type="text" 
+      placeholder="Rechercher un agent..."
+      class="w-full p-2 border rounded"
+    >
+  </div>
+
+  <!-- Formulaire d'ajout/modification -->
+  <form class="mb-4">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <input 
+        type="text" 
+        placeholder="Nom" 
+        class="p-2 border rounded"
+      >
+      <input 
+        type="email" 
+        placeholder="Email" 
+        class="p-2 border rounded"
+      >
+      <input 
+        type="tel" 
+        placeholder="Téléphone" 
+        class="p-2 border rounded"
+      >
+    </div>
+    <div class="mt-4">
+      <button 
+        type="submit" 
+        class="bg-blue-500 text-white px-4 py-2 rounded mr-2"
+      >
+        Ajouter Agent
+      </button>
+      <button 
+        type="button" 
+        class="bg-gray-500 text-white px-4 py-2 rounded"
+      >
+        Annuler
+      </button>
+    </div>
+  </form>
+
+  <!-- Liste des agents -->
+  <table class="w-full border-collapse border">
+    <thead>
+      <tr class="bg-gray-200">
+        <th class="border p-2">Nom</th>
+        <th class="border p-2">Email</th>
+        <th class="border p-2">Téléphone</th>
+        <th class="border p-2">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="border p-2">Jean Dupont</td>
+        <td class="border p-2">jean.dupont@example.com</td>
+        <td class="border p-2">0123456789</td>
+        <td class="border p-2">
+          <button 
+            class="bg-yellow-500 text-white px-2 py-1 rounded mr-2"
+          >
+            Modifier
+          </button>
+          <button 
+            class="bg-red-500 text-white px-2 py-1 rounded"
+          >
+            Supprimer
+          </button>
+        </td>
+      </tr>
+      <tr>
+        <td class="border p-2">Marie Martin</td>
+        <td class="border p-2">marie.martin@example.com</td>
+        <td class="border p-2">0987654321</td>
+        <td class="border p-2">
+          <button 
+            class="bg-yellow-500 text-white px-2 py-1 rounded mr-2"
+          >
+            Modifier
+          </button>
+          <button 
+            class="bg-red-500 text-white px-2 py-1 rounded"
+          >
+            Supprimer
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

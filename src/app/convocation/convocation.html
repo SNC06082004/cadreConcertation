@@ -1,0 +1,74 @@
+<div class="lettre-container">
+  <div class="header">
+    <div class="left-header">
+      <p>{{ ministere }}</p>
+      <p>{{ secretariat }}</p>
+      <p>{{ directionGenerale }}</p>
+    </div>
+    <div class="center-header">
+      <img src="assets/dgsi_logo.png" alt="Logo DGSI" class="logo">
+    </div>
+    <div class="right-header">
+      <p>{{ pays }}</p>
+      <p class="devise">{{ devise }}</p>
+    </div>
+  </div>
+
+  <div class="date-ref">
+    <p>{{ numeroRef }}</p>
+    <p>{{ villeDate }}</p>
+  </div>
+
+  <div class="adresse-destinataire">
+    <p>Le Directeur Général des Systèmes Information</p>
+    <p>A</p>
+    <p>Tous les membres du comité de direction de la DGSI</p>
+    <p class="ville-destinataire">OUAGADOUGOU</p>
+  </div>
+
+  <div class="objet">
+    <p><span class="bold">Objet :</span> {{ objet }}</p>
+  </div>
+
+  <div class="pieces-jointes">
+    <p><span class="bold">Pièces jointes</span> (Transmises par mail):</p>
+    <ul>
+      <li *ngFor="let piece of piecesJointes">- {{ piece }}</li>
+    </ul>
+  </div>
+
+  <div class="corps-lettre">
+    <p>
+      J'ai l'honneur de convier tous les membres du Comité de Direction de la DGSI à la première session
+      ordinaire de l'année 2024 dudit comité, prévue le <span class="bold">Vendredi 10 mai 2024</span> à partir de <span class="bold">14 heures 00 mn</span>
+      dans la salle de réunion de la DGSI autour de l'ordre du jour suivant :
+    </p>
+    <ol>
+      <li *ngFor="let item of ordreDuJour">{{ item }}</li>
+    </ol>
+  </div>
+
+  <div class="dispositions">
+    <p><span class="bold">Les dispositions suivantes sont à observer :</span></p>
+    <ul>
+      <li *ngFor="let dispo of dispositions">- {{ dispo }}</li>
+    </ul>
+  </div>
+
+  <div class="signature">
+    <p>Le Directeur Général</p>
+    <p class="directeur-nom">{{ directeurGeneral }}</p>
+    <p class="titre-directeur">{{ titreDirecteur }}</p>
+  </div>
+
+  <div class="footer">
+    <p>{{ contactInfo.ref }}</p>
+    <div class="contact-details">
+      <p>{{ contactInfo.adresse }}</p>
+      <p>{{ contactInfo.email }}</p>
+      <p>{{ contactInfo.bp }}</p>
+      <p>{{ contactInfo.tel }}</p>
+      <p>{{ contactInfo.web }}</p>
+    </div>
+  </div>
+</div>

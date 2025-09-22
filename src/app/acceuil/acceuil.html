@@ -2,17 +2,16 @@
   <h1 class="logo">Bienvenu sur SONS NOONGO</h1>
 
   <div class="options-grid">
-    <a routerLink="/calendr" class="option-card">
+    <a routerLink="/calendr" [queryParams]="{ viewOnly: 'true' }" class="option-card">
       <div class="card-icon">📅</div>
       <span class="card-text">Consulter le planning</span>
     </a>
-
     <a routerLink="/historique-rencontres" class="option-card">
       <div class="card-icon">👥</div>
       <span class="card-text">Historique des rencontres</span>
     </a>
 
-    <a routerLink="/info" class="option-card">
+    <a routerLink="/convocation" class="option-card">
       <div class="card-icon">ℹ️</div>
       <span class="card-text">Info</span>
     </a>
@@ -22,9 +21,14 @@
       <span class="card-text">Aide</span>
     </a>
 
-    <a routerLink="/calendr" class="option-card">
+    <a routerLink="/GestionConcert" class="option-card">
       <div class="card-icon">➕</div>
-    <span class="card-text">Programmer une concertation</span>
+      <span class="card-text">Programmer une concertation</span>
+    </a>
+
+    <a routerLink="/Admin" class="option-card">
+      <div class="card-icon">🔑</div>
+      <span class="card-text">Administration</span>
     </a>
 
 </div>

@@ -1,0 +1,130 @@
+      <!-- Header -->
+      <header class="header">
+        <div class="container">
+          <h1 class="title">
+            <i class="icon">📋</i>
+            Gestion de Cadre de Concertation
+          </h1>
+          <!-- <div class="user-info">
+            <span>Administrateur</span>
+            <div class="avatar">👤</div>
+          </div> -->
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <div class="container">
+          <!-- Stats Cards -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon">📅</div>
+              <div class="stat-info">
+                <h3>12</h3>
+                <p>Convocations actives</p>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">📝</div>
+              <div class="stat-info">
+                <h3>8</h3>
+                <p>Comptes rendus</p>
+              </div>
+            </div>
+            <!-- <div class="stat-card">
+              <div class="stat-icon">👥</div>
+              <div class="stat-info">
+                <h3>45</h3>
+                <p>Participants</p>
+              </div>
+            </div> -->
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="actions-section">
+            <h2 class="section-title">Actions Disponibles</h2>
+            <div class="actions-grid">
+              <!-- Convoquer -->
+              <div class="action-card" (click)="onConvoquer()">
+                <div class="action-icon convocation">📢</div>
+                <h3>Convoquer</h3>
+                <p>Créer une nouvelle convocation pour une réunion de concertation</p>
+                <button class="action-btn primary">
+                  Nouvelle Convocation
+                </button>
+              </div>
+
+              <!-- Modifier Convocation -->
+              <div class="action-card" (click)="onModifierConvocation()">
+                <div class="action-icon modification">✏️</div>
+                <h3>Modifier Convocation</h3>
+                <p>Modifier les détails d'une convocation existante</p>
+                <button class="action-btn secondary">
+                  Modifier
+                </button>
+              </div>
+
+              <!-- Ajouter Compte Rendu -->
+              <div class="action-card" (click)="onAjouterCompteRendu()">
+                <div class="action-icon compte-rendu">📄</div>
+                <h3>Ajouter Compte Rendu</h3>
+                <p>Rédiger et publier le compte rendu d'une réunion</p>
+                <button class="action-btn tertiary">
+                  Nouveau Compte Rendu
+                </button>
+              </div>
+            </div>
+          </div>
+
+         <!-- Recent Activities
+          <div class="recent-section">
+            <h2 class="section-title">Activités Récentes</h2>
+            <div class="activities-list">
+              <div class="activity-item">
+                <div class="activity-icon">📅</div>
+                <div class="activity-content">
+                  <h4>Convocation - Réunion Budget 2024</h4>
+                  <p>Envoyée le 18 septembre 2025 • 23 participants</p>
+                </div>
+                <div class="activity-status status-sent">Envoyée</div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-icon">📝</div>
+                <div class="activity-content">
+                  <h4>Compte Rendu - Planification Urbaine</h4>
+                  <p>Publié le 15 septembre 2025 • 45 vues</p>
+                </div>
+                <div class="activity-status status-published">Publié</div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-icon">✏️</div>
+                <div class="activity-content">
+                  <h4>Modification - Réunion Environnement</h4>
+                  <p>Modifiée le 12 septembre 2025 • Date reportée</p>
+                </div>
+                <div class="activity-status status-modified">Modifiée</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>-->
+
+      <!--
+        ---------Floating Action Button ---------
+      <button class="fab" (click)="showQuickActions = !showQuickActions" 
+              [class.active]="showQuickActions">
+        <i class="fab-icon">+</i>
+      </button>
+
+       ------Quick Actions Menu -----
+      <div class="quick-actions" [class.show]="showQuickActions">
+        <button class="quick-action" (click)="onConvoquer()">
+          <i>📢</i> Convoquer
+        </button>
+        <button class="quick-action" (click)="onModifierConvocation()">
+          <i>✏️</i> Modifier
+        </button>
+        <button class="quick-action" (click)="onAjouterCompteRendu()">
+          <i>📄</i> Compte Rendu
+        </button>
+      </div> -->

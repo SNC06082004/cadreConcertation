@@ -29,7 +29,7 @@
     </div>
   </div>
   <div class="col-md-4">
-    <h3>{{ viewDate | calendarDate:(view + 'ViewTitle'):'en' }}</h3>
+    <h3>{{ viewDate | calendarDate:(view + 'ViewTitle'): locale }}</h3>
   </div>
   <div class="col-md-4">
     <div class="btn-group">
@@ -58,142 +58,178 @@
   </div>
 </div>
 <br />
+
 <div>
-  @switch (view) { @case (CalendarView.Month) {
-  <mwl-calendar-month-view
-    [viewDate]="viewDate"
-    [locale]="locale"
-    [weekStartsOn]="1"
-    [events]="events"
-    [refresh]="refresh"
-    [activeDayIsOpen]="activeDayIsOpen"
-    (dayClicked)="dayClicked($event.day)"
-    (eventClicked)="handleEvent('Clicked', $event.event)"
-    (eventTimesChanged)="eventTimesChanged($event)"
-  />
-  } @case (CalendarView.Week) {
-  <mwl-calendar-week-view
-    [viewDate]="viewDate"
-    [locale]="locale"
-    [weekStartsOn]="1"
-    [events]="events"
-    [refresh]="refresh"
-    (eventClicked)="handleEvent('Clicked', $event.event)"
-    (eventTimesChanged)="eventTimesChanged($event)"
-    
-  />
-  } @case (CalendarView.Day) {
-  <mwl-calendar-day-view
-    [viewDate]="viewDate"
-    [events]="events"
-    [refresh]="refresh"
-    (eventClicked)="handleEvent('Clicked', $event.event)"
-    (eventTimesChanged)="eventTimesChanged($event)"
-  />
-  } }
+  @switch (view) { 
+    @case (CalendarView.Month) {
+      <mwl-calendar-month-view
+        [viewDate]="viewDate"
+        [locale]="locale"
+        [weekStartsOn]="1"
+        [events]="events"
+        [refresh]="refresh"
+        [activeDayIsOpen]="activeDayIsOpen"
+        (dayClicked)="dayClicked($event.day)"
+        (eventClicked)="handleEvent('Clicked', $event.event)"
+        (eventTimesChanged)="eventTimesChanged($event)"
+        (viewRender)="addTooltipsToEvents()"
+      />
+    } 
+    @case (CalendarView.Week) {
+      <mwl-calendar-week-view
+        [viewDate]="viewDate"
+        [locale]="locale"
+        [weekStartsOn]="1"
+        [events]="events"
+        [refresh]="refresh"
+        (eventClicked)="handleEvent('Clicked', $event.event)"
+        (eventTimesChanged)="eventTimesChanged($event)"
+        (viewRender)="addTooltipsToEvents()"
+      />
+    } 
+    @case (CalendarView.Day) {
+      <mwl-calendar-day-view
+        [viewDate]="viewDate"
+        [events]="events"
+        [refresh]="refresh"
+        (eventClicked)="handleEvent('Clicked', $event.event)"
+        (eventTimesChanged)="eventTimesChanged($event)"
+        (viewRender)="addTooltipsToEvents()"
+      />
+    } 
+  }
 </div>
 
-<!-- Everything you see below is just for the demo, you don't need to include it in your app -->
-
-<br /><br /><br />
-
-<h3>
-  Editer vos évènements
-  <button class="btn btn-primary float-end" (click)="addEvent()">
-    ajouter
-  </button>
-  <div class="clearfix"></div>
-</h3>
-
-<div class="table-responsive">
-  <table class="table table-bordered">
-    <thead>
-      <tr>
-        <th>Titre</th>
-        <th>Legende</th>
-        <th>Secondary + text color</th>
-        <th>Editer le</th>
-        <th>Fixer le</th>
-        <th>supprimer</th>
-      </tr>
-    </thead>
-
-    <tbody>
-      @for (event of events; track event) {
-      <tr>
-        <td>
-          <input
-            type="text"
-            class="form-control"
-            [(ngModel)]="event.title"
-            (keyup)="refresh.next()"
-          />
-        </td>
-        <td>
-          <input
-            type="color"
-            [(ngModel)]="event.color!.primary"
-            (change)="refresh.next()"
-          />
-        </td>
-        <td>
-          <input
-            type="color"
-            [(ngModel)]="event.color!.secondary"
-            (change)="refresh.next()"
-          />
-          <input
-            type="color"
-            [ngModel]="event.color?.secondaryText ?? '#1e90ff'"
-            (ngModelChange)="event.color!.secondaryText = $event"
-            (change)="refresh.next()"
-          />
-        </td>
-        <td>
-          <input
-            [disabled]="true"
-            class="form-control"
-            type="text"
-            mwlFlatpickr
-            [(ngModel)]="event.start"
-            (ngModelChange)="refresh.next()"
-            [altInput]="true"
-            [convertModelValue]="true"
-            [enableTime]="true"
-            dateFormat="Y-m-dTH:i"
-            altFormat="F j, Y H:i"
-            placeholder="Not set"
-          />
-        </td>
-        <td>
-          <input
-            class="form-control"
-            type="text"
-            mwlFlatpickr
-            [(ngModel)]="event.end"
-            (ngModelChange)="refresh.next()"
-            [altInput]="true"
-            [convertModelValue]="true"
-            [enableTime]="true"
-            dateFormat="Y-m-dTH:i"
-            altFormat="F j, Y H:i"
-            placeholder="Not set"
-          />
-        </td>
-        <td>
-          <button class="btn btn-danger" (click)="deleteEvent(event)">
-            Delete
-          </button>
-        </td>
-      </tr>
-      }
-    </tbody>
-  </table>
-</div>
+<!-- Section d'édition - visible par défaut, cachée seulement si viewOnly=true -->
+@if (showEventEditor) {
+  <br /><br /><br />
+  <h3>
+    Editer vos évènements
+    <button class="btn btn-primary float-end" (click)="addEvent()">
+      ajouter
+    </button>
+    <div class="clearfix"></div>
+  </h3>
+  
+  <div class="alert alert-info">
+    <i class="fas fa-info-circle"></i>
+    <strong>Conseil :</strong> Survolez les points colorés dans le calendrier pour voir les tooltips personnalisés !
+  </div>
+  
+  <div class="table-responsive">
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <th>Titre</th>
+          <th>Couleur principale</th>
+          <th>Couleur secondaire</th>
+          <th>Texte au survol</th>
+          <th>Début</th>
+          <th>Fin</th>
+          <th>Supprimer</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (event of events; track event) {
+        <tr>
+          <td>
+            <input
+              type="text"
+              class="form-control"
+              [(ngModel)]="event.title"
+              (keyup)="onEventTitleChange(event)"
+            />
+          </td>
+          <td>
+            <input
+              type="color"
+              [(ngModel)]="event.color!.primary"
+              (change)="refresh.next(); addTooltipsToEvents()"
+              class="form-control form-control-color"
+            />
+          </td>
+          <td>
+            <div class="d-flex gap-2">
+              <input
+                type="color"
+                [(ngModel)]="event.color!.secondary"
+                (change)="refresh.next(); addTooltipsToEvents()"
+                class="form-control form-control-color"
+                title="Couleur de fond"
+              />
+              <input
+                type="color"
+                [ngModel]="event.color?.secondaryText ?? '#1e90ff'"
+                (ngModelChange)="event.color!.secondaryText = $event"
+                (change)="refresh.next(); addTooltipsToEvents()"
+                class="form-control form-control-color"
+                title="Couleur du texte"
+              />
+            </div>
+          </td>
+          <td>
+            <input
+              type="text"
+              class="form-control"
+              [ngModel]="event.meta?.tooltip || 'Texte au survol'"
+              (ngModelChange)="updateEventTooltip(event, $event)"
+              placeholder="Entrez le texte à afficher au survol"
+            />
+          </td>
+          <td>
+            <input
+              class="form-control"
+              type="text"
+              mwlFlatpickr
+              [(ngModel)]="event.start"
+              (ngModelChange)="refresh.next(); addTooltipsToEvents()"
+              [altInput]="true"
+              [convertModelValue]="true"
+              [enableTime]="true"
+              dateFormat="Y-m-dTH:i"
+              altFormat="j F Y H:i"
+              [locale]="frenchLocale"
+              placeholder="Non défini"
+            />
+          </td>
+          <td>
+            <input
+              class="form-control"
+              type="text"
+              mwlFlatpickr
+              [(ngModel)]="event.end"
+              (ngModelChange)="refresh.next(); addTooltipsToEvents()"
+              [altInput]="true"
+              [convertModelValue]="true"
+              [enableTime]="true"
+              dateFormat="Y-m-dTH:i"
+              altFormat="j F Y H:i"
+              [locale]="frenchLocale"
+              placeholder="Non défini"
+            />
+          </td>
+          <td>
+            <button class="btn btn-danger" (click)="deleteEvent(event)">
+              <i class="fas fa-trash"></i> Delete
+            </button>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <!-- Bouton pour afficher l'éditeur quand on est en mode "consultation" -->
+  <div class="text-center mt-3">
+    <button class="btn btn-primary" (click)="toggleEventEditor()">
+      <i class="fas fa-edit"></i> Afficher l'éditeur d'événements
+    </button>
+  </div>
+}
 
 <ng-template #modalContent let-close="close">
   <div class="modal-header">
-    <h5 class="modal-title">Event action occurred</h5>
+    <h5 class="modal-title">Action sur l'événement</h5>
     <button type="button" class="close" (click)="close()">
       <span aria-hidden="true">&times;</span>
     </button>
@@ -204,7 +240,7 @@
       <pre>{{ modalData?.action }}</pre>
     </div>
     <div>
-      Event:
+      Événement:
       <pre>{{ modalData?.event | json }}</pre>
     </div>
   </div>
@@ -214,4 +250,3 @@
     </button>
   </div>
 </ng-template>
-

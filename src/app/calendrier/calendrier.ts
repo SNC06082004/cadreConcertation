@@ -4,8 +4,11 @@ import {
   ViewChild,
   TemplateRef,
   inject,
+  OnInit,
 } from '@angular/core';
 import { WeekViewHour } from 'calendar-utils';
+import { fr } from 'date-fns/locale';
+import { French } from 'flatpickr/dist/l10n/fr.js';
 
 import {
   startOfDay,
@@ -43,6 +46,8 @@ import {
 import { JsonPipe } from '@angular/common';
 import { adapterFactory } from 'angular-calendar/date-adapters/date-fns';
 import { colors } from '../utils/color';
+import { ActivatedRoute } from '@angular/router';
+
 const color: Record<string, EventColor> = {
   red: {
     primary: '#ad2121',
@@ -71,10 +76,70 @@ const color: Record<string, EventColor> = {
         background-color: #f5f5f5;
         padding: 15px;
       }
+
+      /* Styles pour les tooltips */
+      .cal-event {
+        position: relative;
+      }
+
+      .cal-event:hover::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        background-color: #333;
+        color: white;
+        padding: 8px 12px;
+        border-radius: 4px;
+        white-space: nowrap;
+        z-index: 1000;
+        font-size: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        margin-bottom: 5px;
+      }
+
+      .cal-event:hover::before {
+        content: '';
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        border: 5px solid transparent;
+        border-top-color: #333;
+        z-index: 1000;
+        margin-bottom: -5px;
+      }
+
+      /* Styles spécifiques pour les événements colorés */
+      .cal-event[data-color="red"]:hover::after {
+        background-color: #ad2121;
+      }
+
+      .cal-event[data-color="red"]:hover::before {
+        border-top-color: #ad2121;
+      }
+
+      .cal-event[data-color="yellow"]:hover::after {
+        background-color: #e3bc08;
+        color: black;
+      }
+
+      .cal-event[data-color="yellow"]:hover::before {
+        border-top-color: #e3bc08;
+      }
+
+      .cal-event[data-color="blue"]:hover::after {
+        background-color: #1e90ff;
+      }
+
+      .cal-event[data-color="blue"]:hover::before {
+        border-top-color: #1e90ff;
+      }
     `,
   ],
-    templateUrl: './calendrier.html',
-    styleUrl: './calendrier.css',
+  templateUrl: './calendrier.html',
+  styleUrl: './calendrier.css',
   imports: [
     CalendarPreviousViewDirective,
     CalendarTodayDirective,
@@ -86,30 +151,51 @@ const color: Record<string, EventColor> = {
     JsonPipe,
     CalendarDatePipe,
     FlatpickrDirective,
-    
   ],
   providers: [
     provideFlatpickrDefaults(),
     provideCalendar({ provide: DateAdapter, useFactory: adapterFactory }),
-  ],
+  ]
 })
-export class Calendrier {
-    event = {
+
+export class Calendrier implements OnInit {
+  event = {
     color: {
       primary: '#1e90ff',
       secondary: '#D1E8FF'
     }
   }
-
+  protected flatpickrFrenchLocale = French;
+  frenchLocale = French;
   locale: string = 'fr';
-  weekStartsOn:number= 1; 
+  weekStartsOn: number = 1;
+
+  // Méthode permettant d'empêcher l'affichage du tableau dans consulter planning
+  showEventEditor = true; // PAR DÉFAUT visible
+
+  constructor(private route: ActivatedRoute) {}
+
+  ngOnInit() {
+    this.route.queryParams.subscribe(params => {
+      // Si on vient du lien "Consulter le planning", cacher l'éditeur
+      if (params['viewOnly'] === 'true') {
+        this.showEventEditor = false;
+      }
+      // Sinon, laisser showEventEditor à true (par défaut)
+    });
+
+    // Ajouter les tooltips aux événements existants
+    this.addTooltipsToEvents();
+  }
+
+  toggleEventEditor() {
+    this.showEventEditor = !this.showEventEditor;
+  }
 
   @ViewChild('modalContent', { static: true }) modalContent: TemplateRef<any> | undefined;
 
   view: CalendarView = CalendarView.Month;
-
   CalendarView = CalendarView;
-
   viewDate: Date = new Date();
 
   modalData: {
@@ -141,7 +227,7 @@ export class Calendrier {
     {
       start: subDays(startOfDay(new Date()), 1),
       end: addDays(new Date(), 1),
-      title: 'A 3 day event',
+      title: 'Événement de 3 jours',
       color: { ...colors['red'] },
       actions: this.actions,
       allDay: true,
@@ -150,24 +236,36 @@ export class Calendrier {
         afterEnd: true,
       },
       draggable: true,
+      meta: {
+        tooltip: 'Événement important - Rouge',
+        colorType: 'red'
+      },
     },
     {
       start: startOfDay(new Date()),
-      title: 'An event with no end date',
+      title: 'Événement sans date de fin',
       color: { ...colors['yellow'] },
       actions: this.actions,
+      meta: {
+        tooltip: 'Attention - Événement en cours',
+        colorType: 'yellow'
+      },
     },
     {
       start: subDays(endOfMonth(new Date()), 3),
       end: addDays(endOfMonth(new Date()), 3),
-      title: 'A long event that spans 2 months',
+      title: 'Événement long sur 2 mois',
       color: { ...colors['blue'] },
       allDay: true,
+      meta: {
+        tooltip: 'Projet à long terme',
+        colorType: 'blue'
+      },
     },
     {
       start: addHours(startOfDay(new Date()), 2),
       end: addHours(new Date(), 2),
-      title: 'A draggable and resizable event',
+      title: 'Événement déplaçable',
       color: { ...colors.yellow },
       actions: this.actions,
       resizable: {
@@ -175,12 +273,35 @@ export class Calendrier {
         afterEnd: true,
       },
       draggable: true,
+      meta: {
+        tooltip: 'Réunion flexible - Jaune',
+        colorType: 'yellow'
+      },
     },
   ];
 
   activeDayIsOpen: boolean = true;
-
   private modal = inject(NgbModal);
+
+  // Méthode pour ajouter les tooltips aux événements
+  addTooltipsToEvents() {
+    setTimeout(() => {
+      const eventElements = document.querySelectorAll('.cal-event');
+      eventElements.forEach((element: Element) => {
+        const htmlElement = element as HTMLElement;
+        // Trouver l'événement correspondant
+        const eventTitle = htmlElement.textContent?.trim();
+        const matchingEvent = this.events.find(event => 
+          event.title === eventTitle
+        );
+        
+        if (matchingEvent && matchingEvent.meta) {
+          htmlElement.setAttribute('data-tooltip', matchingEvent.meta.tooltip);
+          htmlElement.setAttribute('data-color', matchingEvent.meta.colorType);
+        }
+      });
+    }, 100);
+  }
 
   dayClicked({ date, events }: { date: Date; events: CalendarEvent[] }): void {
     if (isSameMonth(date, this.viewDate)) {
@@ -194,6 +315,8 @@ export class Calendrier {
       }
       this.viewDate = date;
     }
+    // Réappliquer les tooltips après changement de vue
+    this.addTooltipsToEvents();
   }
 
   eventTimesChanged({
@@ -212,6 +335,8 @@ export class Calendrier {
       return iEvent;
     });
     this.handleEvent('Dropped or resized', event);
+    // Réappliquer les tooltips après modification
+    this.addTooltipsToEvents();
   }
 
   handleEvent(action: string, event: CalendarEvent): void {
@@ -220,31 +345,57 @@ export class Calendrier {
   }
 
   addEvent(): void {
-    this.events = [
-      ...this.events,
-      {
-        title: 'New event',
-        start: startOfDay(new Date()),
-        end: endOfDay(new Date()),
-        color: colors.red,
-        draggable: true,
-        resizable: {
-          beforeStart: true,
-          afterEnd: true,
-        },
+    const newEvent = {
+      title: 'Nouvel événement',
+      start: startOfDay(new Date()),
+      end: endOfDay(new Date()),
+      color: colors.red,
+      draggable: true,
+      resizable: {
+        beforeStart: true,
+        afterEnd: true,
       },
-    ];
+      meta: {
+        tooltip: 'Nouvel événement créé',
+        colorType: 'red'
+      },
+    };
+    
+    this.events = [...this.events, newEvent];
+    this.refresh.next();
+    
+    // Réappliquer les tooltips après ajout
+    setTimeout(() => this.addTooltipsToEvents(), 100);
   }
 
   deleteEvent(eventToDelete: CalendarEvent) {
     this.events = this.events.filter((event) => event !== eventToDelete);
+    this.refresh.next();
   }
 
   setView(view: CalendarView) {
     this.view = view;
+    // Réappliquer les tooltips après changement de vue
+    setTimeout(() => this.addTooltipsToEvents(), 100);
   }
 
   closeOpenMonthViewDay() {
     this.activeDayIsOpen = false;
+  }
+
+  // Méthode appelée quand un événement est modifié dans le tableau
+  onEventTitleChange(event: CalendarEvent) {
+    this.refresh.next();
+    setTimeout(() => this.addTooltipsToEvents(), 100);
+  }
+
+  // Méthode pour personnaliser le tooltip d'un événement
+  updateEventTooltip(event: CalendarEvent, newTooltip: string) {
+    if (!event.meta) {
+      event.meta = {};
+    }
+    event.meta.tooltip = newTooltip;
+    this.refresh.next();
+    setTimeout(() => this.addTooltipsToEvents(), 100);
   }
 }

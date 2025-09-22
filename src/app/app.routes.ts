@@ -1,6 +1,10 @@
 import { Routes } from '@angular/router';
 import { Acceuil } from './acceuil/acceuil';
 import { Calendrier } from './calendrier/calendrier';
+import { Convocation } from './convocation/convocation';
+import { Admin } from './admin/admin';
+import { GestionAgent } from './gestion-agent/gestion-agent';
+import { GestionConcert } from './gestion-concert/gestion-concert';
 
 export const routes: Routes = [    
     {
@@ -17,5 +21,23 @@ export const routes: Routes = [
     {
     path:'calendr',
     component: Calendrier
+    },
+        {
+    path:'convocation',
+    component: Convocation
+    }, 
+           {
+    path:'Admin',
+    component: Admin
+    },
+               {
+    path:'GestionAgent',
+    component: GestionAgent
+    },
+                   {
+    path:'GestionConcert',
+    component: GestionConcert
     }
+
+    
 ];

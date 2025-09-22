@@ -15,6 +15,12 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 // import { MatDatepickerModule } from '@angular/material/datepicker';
 // import { CustomDateAdapter } from './app/perso-date';
 
+
+import{ FlatpickrModule } from 'angularx-flatpickr';
+import { French } from 'flatpickr/dist/l10n/fr.js';
+import { CustomLocale } from 'flatpickr/dist/types/locale';
+
+
 bootstrapApplication(Calendrier, {
   providers: [provideHttpClient()],
 }).catch(err => console.error(err));
@@ -34,6 +40,23 @@ bootstrapApplication(App, {
 });
 
 
+
+
+
+bootstrapApplication(App, {
+  providers: [
+    // ... vos autres providers
+    provideFlatpickr({
+      locale: French // Définissez la locale française globalement
+    }),
+  ],
+});
+
+function provideFlatpickr(arg0: {
+  locale: CustomLocale; // Définissez la locale française globalement
+}): import("@angular/core").Provider | import("@angular/core").EnvironmentProviders {
+  throw new Error('Function not implemented.');
+}
 
 // bootstrapApplication(App, {
 //   providers: [

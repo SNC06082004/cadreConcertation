@@ -1,0 +1,40 @@
+<div class="admin-layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h1 class="logo">Admin</h1>
+    </div>
+    <nav class="navigation-menu">
+      <ul>
+        <li>
+          <a routerLink="/GestionAgent" routerLinkActive="active">
+            <i class="icon">🗑️</i> Gérer les agents
+          </a>
+        </li>
+        <li>
+          <a routerLink="/calendr" routerLinkActive="active">
+            <i class="icon">📜</i> Consulter les logs
+          </a>
+        </li>
+        <li>
+          <a routerLink="/add-cr-model" routerLinkActive="active">
+            <i class="icon">📝</i> Ajouter un modèle de CR
+          </a>
+        </li>
+        <li>
+          <a routerLink="/add-note-model" routerLinkActive="active">
+            <i class="icon">📄</i> Ajouter un modèle de note
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <header class="main-header">
+      <h2 class="admin-title">Tableau de bord de l'administration</h2>
+    </header>
+    <div class="page-content">
+    </div>
+  </main>
+  <router-outlet></router-outlet>
+</div>
