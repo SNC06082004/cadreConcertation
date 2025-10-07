@@ -1,0 +1,64 @@
+.inscription-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem 1rem;
+  background-color: #f5f5f5;
+  min-height: 100vh;
+}
+
+.inscription-card {
+  width: 100%;
+  max-width: 800px;
+}
+
+mat-card-header {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.form-field {
+  flex: 1 1 250px; /* Flex-grow, flex-shrink, flex-basis */
+}
+
+.full-width {
+  width: 100%;
+}
+
+.submit-button {
+  height: 48px;
+  margin-top: 1.5rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+mat-progress-bar {
+  margin-top: -10px; /* Pour la coller sous le champ */
+  margin-bottom: 1rem;
+}
+
+.login-link {
+  text-align: center;
+  margin-top: 1.5rem;
+}
+
+.login-link span {
+  margin-right: 8px;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+/* Rendre le formulaire responsive */
+@media (max-width: 600px) {
+  .form-row {
+    flex-direction: column;
+    gap: 0;
+  }
+}

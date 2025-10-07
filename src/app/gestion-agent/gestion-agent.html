@@ -1,95 +1,85 @@
-<div class="container mx-auto p-4">
-  <h1 class="text-2xl font-bold mb-4">Gestion des Agents</h1>
+<div class="agent-manager-container">
+  
+  <header class="header">
+    <h2>Gestion des Agents</h2>
+    <button mat-flat-button color="primary" (click)="openAgentDialog()">
+      <mat-icon>add</mat-icon> Ajouter un Agent
+    </button>
+  </header>
 
-  <!-- Barre de recherche -->
-  <div class="mb-4">
-    <input 
-      type="text" 
-      placeholder="Rechercher un agent..."
-      class="w-full p-2 border rounded"
-    >
+  <mat-form-field appearance="outline" class="search-field">
+    <mat-label>Rechercher un agent...</mat-label>
+    <input matInput (keyup)="applyFilter($event)" placeholder="Ex. Jean Dupont, Admin" #input>
+    <mat-icon matSuffix>search</mat-icon>
+  </mat-form-field>
+
+  <div class="mat-elevation-z8 table-responsive">
+    <table mat-table [dataSource]="dataSource" matSort>
+
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> ID </th>
+        <td mat-cell *matCellDef="let agent"> {{agent.id}} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="firstName">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Prénom </th>
+        <td mat-cell *matCellDef="let agent"> {{agent.firstName}} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="lastName">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Nom </th>
+        <td mat-cell *matCellDef="let agent"> {{agent.lastName}} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="email">
+        <th mat-header-cell *matHeaderCellDef> Email </th>
+        <td mat-cell *matCellDef="let agent"> {{agent.email}} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="role">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Rôle </th>
+        <td mat-cell *matCellDef="let agent"> 
+          <span class="role-tag" [ngClass]="agent.role.toLowerCase()">{{agent.role}}</span> 
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Statut </th>
+        <td mat-cell *matCellDef="let agent"> 
+          <mat-icon [color]="agent.status === 'Active' ? 'accent' : 'warn'">
+            {{ agent.status === 'Active' ? 'check_circle' : 'cancel' }}
+          </mat-icon>
+          {{agent.status}} 
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef> Actions </th>
+        <td mat-cell *matCellDef="let agent">
+          
+          <button mat-icon-button color="accent" (click)="editAgent(agent)" title="Modifier l'agent et son rôle">
+            <mat-icon>edit</mat-icon>
+          </button>
+          
+          <button mat-icon-button color="warn" (click)="deleteAgent(agent)" title="Supprimer l'agent">
+            <mat-icon>delete</mat-icon>
+          </button>
+          
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      
+      <tr class="mat-row no-data-row" *matNoDataRow>
+        <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+          Aucun agent ne correspond à votre recherche "{{input.value}}"
+        </td>
+      </tr>
+      
+    </table>
+
+    <mat-paginator [pageSizeOptions]="[5, 10, 25, 100]" showFirstLastButtons></mat-paginator>
   </div>
 
-  <!-- Formulaire d'ajout/modification -->
-  <form class="mb-4">
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <input 
-        type="text" 
-        placeholder="Nom" 
-        class="p-2 border rounded"
-      >
-      <input 
-        type="email" 
-        placeholder="Email" 
-        class="p-2 border rounded"
-      >
-      <input 
-        type="tel" 
-        placeholder="Téléphone" 
-        class="p-2 border rounded"
-      >
-    </div>
-    <div class="mt-4">
-      <button 
-        type="submit" 
-        class="bg-blue-500 text-white px-4 py-2 rounded mr-2"
-      >
-        Ajouter Agent
-      </button>
-      <button 
-        type="button" 
-        class="bg-gray-500 text-white px-4 py-2 rounded"
-      >
-        Annuler
-      </button>
-    </div>
-  </form>
-
-  <!-- Liste des agents -->
-  <table class="w-full border-collapse border">
-    <thead>
-      <tr class="bg-gray-200">
-        <th class="border p-2">Nom</th>
-        <th class="border p-2">Email</th>
-        <th class="border p-2">Téléphone</th>
-        <th class="border p-2">Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td class="border p-2">Jean Dupont</td>
-        <td class="border p-2">jean.dupont@example.com</td>
-        <td class="border p-2">0123456789</td>
-        <td class="border p-2">
-          <button 
-            class="bg-yellow-500 text-white px-2 py-1 rounded mr-2"
-          >
-            Modifier
-          </button>
-          <button 
-            class="bg-red-500 text-white px-2 py-1 rounded"
-          >
-            Supprimer
-          </button>
-        </td>
-      </tr>
-      <tr>
-        <td class="border p-2">Marie Martin</td>
-        <td class="border p-2">marie.martin@example.com</td>
-        <td class="border p-2">0987654321</td>
-        <td class="border p-2">
-          <button 
-            class="bg-yellow-500 text-white px-2 py-1 rounded mr-2"
-          >
-            Modifier
-          </button>
-          <button 
-            class="bg-red-500 text-white px-2 py-1 rounded"
-          >
-            Supprimer
-          </button>
-        </td>
-      </tr>
-    </tbody>
-  </table>
 </div>

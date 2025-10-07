@@ -1,0 +1,51 @@
+<div class="login-container">
+  <mat-card class="login-card">
+    <mat-card-header>
+      <mat-card-title>Connexion</mat-card-title>
+      <mat-card-subtitle>Accédez à votre espace</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Email</mat-label>
+          <input matInput formControlName="identifier" placeholder="exemple@domaine.com" type="email">
+          <mat-icon matSuffix>alternate_email</mat-icon>
+          <mat-error *ngIf="f['identifier'].touched && f['identifier'].hasError('required')">
+            L'email est requis.
+          </mat-error>
+          <mat-error *ngIf="f['identifier'].touched && f['identifier'].hasError('email')">
+            Veuillez entrer un email valide.
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Mot de passe</mat-label>
+          <input matInput formControlName="password" [type]="hidePassword ? 'password' : 'text'">
+          <button mat-icon-button matSuffix (click)="togglePasswordVisibility()" type="button" aria-label="Toggle password visibility">
+            <mat-icon>{{hidePassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+          </button>
+          <mat-error *ngIf="f['password'].touched && f['password'].hasError('required')">
+            Le mot de passe est requis.
+          </mat-error>
+        </mat-form-field>
+
+        <button mat-raised-button color="primary" class="full-width login-button" type="submit" [disabled]="loginForm.invalid || isLoading">
+          <span *ngIf="!isLoading">Se connecter</span>
+          <mat-progress-spinner *ngIf="isLoading" diameter="24" mode="indeterminate"></mat-progress-spinner>
+        </button>
+        
+
+      </form>
+
+      <mat-card-content>
+
+  <div class="signup-container">
+    <span>Pas encore de compte ?</span>
+    <a mat-button routerLink="/Inscription">S'inscrire</a>
+  </div>
+  </mat-card-content>
+    </mat-card-content>
+  </mat-card>
+</div>

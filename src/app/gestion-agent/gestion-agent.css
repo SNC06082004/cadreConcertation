@@ -1,25 +1,94 @@
-.container {
+.agent-manager-container {
+  padding: 20px;
   max-width: 1200px;
+  margin: 0 auto;
 }
 
-input {
-  transition: border-color 0.3s;
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
 }
 
-input:focus {
-  outline: none;
-  border-color: #3b82f6;
+h2 {
+  font-weight: 600;
+  color: #3f51b5; 
 }
 
-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.search-field {
+  width: 100%;
+  margin-bottom: 20px;
 }
+
+.table-responsive {
+  overflow-x: auto; 
+}
+
 
 table {
   width: 100%;
 }
 
-th, td {
-  text-align: left;
+.mat-header-cell {
+  font-weight: bold;
+  color: #333;
 }
+
+
+.role-tag {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.8em;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.role-tag.admin {
+  background-color: #f4433620; 
+  color: #f44336; 
+}
+
+.role-tag.manager {
+  background-color: #ff980020; 
+  color: #ff9800; 
+}
+
+.role-tag.agent {
+  background-color: #2196f320; 
+  color: #2196f3; 
+}
+
+
+.no-data-row {
+  height: 50px;
+  text-align: center;
+  font-style: italic;
+  color: #777;
+}
+
+td.mat-column-actions {
+  white-space: nowrap;
+}
+
+/* ... styles précédents ... */
+
+.login-button {
+  height: 48px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* ▼▼▼ STYLES AJOUTÉS ▼▼▼ */
+.signup-container {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.signup-container span {
+  margin-right: 8px;
+  color: rgba(0, 0, 0, 0.6);
+}
+/* ▲▲▲ FIN DES STYLES AJOUTÉS ▲▲▲ */
