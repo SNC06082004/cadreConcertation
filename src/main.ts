@@ -1,5 +1,5 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideHttpClient } from '@angular/common/http';
+import { HttpClientModule, provideHttpClient } from '@angular/common/http';
 import 'zone.js';
 import { appConfig } from './app/app.config';
 import { App } from './app/app';
@@ -35,7 +35,8 @@ bootstrapApplication(App, {
     importProvidersFrom(MatDatepickerModule),
     { provide: MAT_DATE_LOCALE, useValue: 'fr-FR' },// Locale française
      { provide: DateAdapter, useClass: CustomDateAdapter }, 
-    provideRouter(routes)
+    provideRouter(routes),
+    importProvidersFrom(HttpClientModule)
   ]
 });
 

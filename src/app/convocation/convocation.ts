@@ -1,58 +1,166 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
+import { FormBuilder, FormGroup, FormArray, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-convocation',
-  imports: [CommonModule],
+  imports: [ 
+    CommonModule,
+    ReactiveFormsModule, 
+    FormsModule    ],
   templateUrl: './convocation.html',
   styleUrl: './convocation.css'
 })
-export class Convocation {
+export class Convocation implements OnInit {
+  @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
+  
+  noteForm!: FormGroup;
+  today: string = new Date().toISOString().split('T')[0];
+  selectedFiles: File[] = [];
+  signatureChecked: boolean = false;
+  formSubmitted: boolean = false;
 
-  // Données pour la lettre
-  ministere = "MINISTERE DE L'ECONOMIE, DES FINANCES ET DE LA PROSPECTIVE";
-  secretariat = "SECRETARIAT GENERAL";
-  directionGenerale = "DIRECTION GENERALE DES SYSTEMES D'INFORMATION";
-  pays = "BURKINA FASO";
-  devise = "Unité - Progrès - Justice";
-  villeDate = "Ouagadougou le 07 MAI 2024";
-  numeroRef = "N° 2024____MEFP/SG/DGSI";
-  objet = "session ordinaire 2024-01 CD-DGSI";
+  // Texte par défaut du corps de la note
+  defaultBodyText = `J'ai l'honneur de convier tous les agents de la DGSI à la première session ordinaire de l'année 2024 de l'assemblée générale, prévue le vendredi 17 Mai 2024 à partir de 08 heures 00 mn dans la salle de réunion de la Direction générale des services informatiques autour de l'ordre du jour suivant :
 
-  piecesJointes = [
-    "Compte rendu du dernier Comité de direction de la DGSI",
-    "Tableau des missions et tâches à examiner"
-  ];
+1. Examen du tableau des missions et tâches de l'AG (CAT) ;
+2. Informations
+   2.1. Rapport d'activité 2023 de la DGSI (CSISE);
+   2.2. Rapport de performance 2023 de la DGSI (CSISE);
+   2.3. Etat d'avancement du projet d'appui à la digitalisation des processus de gestion des finances publiques (USI) ;
+3. Divers.`;
 
-  ordreDuJour = [
-    "Examen du tableau des missions et tâches (CAT);",
-    "Examen du fonctionnement des services des mois de janvier à avril 2024 et perspective pour le mois de mai 2024 (Tout membre du CD)",
-    "Informations",
-    "Rapport d'activité 2023 de la DGSI (CSISE);",
-    "Rapport de performance 2023 de la DGSI (CSISE);",
-    "Divers."
-  ];
+  constructor(private fb: FormBuilder) {}
 
-  dispositions = [
-    "Chaque responsable de dossier inscrit à l'ordre du jour rédigera les documents y afférents et les transmettra à tous les membres du comité de direction par courrier électronique dans les délais indiqués ; tout autre document joint comme source d'information ou de vérification serait le bienvenu ;",
-    "L’échéance de transmission de tous les documents est le mercredi 08 mai 2024 à 18h."
-  ];
-
-  directeurGeneral = "D. Lassane OUEDRAOGO";
-  titreDirecteur = "Chevalier de l'Ordre de l'Etalon";
-  contactInfo = {
-    ref: "Ps-GCR/EN-01 Version : 04-2023",
-    adresse: "876 avenue du Burkina, secteur 3",
-    email: "E-mail: it@finances.gov.bf",
-    bp: "01 BP 1132 Ouagadougou 01",
-    tel: "Tél 25 49 00 66",
-    web: "Web: www.it.finances.bf"
-  };
-
-  constructor() { }
-
-  ngOnInit(): void {
+  ngOnInit() {
+    this.noteForm = this.fb.group({
+      numero: ['00 3125', Validators.required],
+      date: [this.today, Validators.required],
+      objet: ['session ordinaire 2024-01 CD-DGSI', Validators.required],
+      bodyText: [this.defaultBodyText, Validators.required]
+    });
   }
 
-}
+  onFileChange(event: any) {
+    const files = event.target.files;
+    if (files && files.length > 0) {
+      // Convertir FileList en Array et ajouter à la liste existante
+      const newFiles = Array.from(files) as File[];
+      this.selectedFiles = [...this.selectedFiles, ...newFiles];
+    }
+  }
 
+  removeFile(index: number) {
+    this.selectedFiles.splice(index, 1);
+    // Réinitialiser l'input file pour permettre de réajouter le même fichier si nécessaire
+    if (this.fileInput) {
+      this.fileInput.nativeElement.value = '';
+    }
+  }
+
+  submitForm() {
+    this.formSubmitted = true;
+
+    // Vérifier qu'au moins un fichier est ajouté
+    if (this.selectedFiles.length === 0) {
+      alert('⚠️ Veuillez ajouter au moins un fichier dans les pièces jointes.');
+      return;
+    }
+
+    if (this.noteForm.valid) {
+      const formData = {
+        ...this.noteForm.value,
+        reference: `N° 2024${this.noteForm.value.numero}MEFP/SG/DGSI`,
+        destinataire: 'Tous les membres du comité de direction de la DGSI',
+        lieu: 'OUAGADOUGOU',
+        attachments: this.selectedFiles.map(f => f.name),
+        signatureIncluded: this.signatureChecked
+      };
+      
+      console.log('✅ Données du formulaire :', formData);
+     
+      alert(`✅ Note enregistrée avec succès !
+
+📋 Référence: ${formData.reference}
+📌 Objet: ${formData.objet}
+📎 Pièces jointes: ${this.selectedFiles.length} fichier(s)
+✍️ Signature: ${this.signatureChecked ? 'Incluse' : 'Non incluse'}`);
+     
+      // Ici vous pouvez ajouter l'appel à votre service pour sauvegarder
+      // this.noteService.saveNote(formData).subscribe(...)
+    } else {
+      alert('⚠️ Veuillez remplir tous les champs obligatoires.');
+      this.markFormGroupTouched(this.noteForm);
+    }
+  }
+
+  // Méthode pour imprimer la note
+  printNote() {
+    if (this.selectedFiles.length === 0) {
+      const confirm = window.confirm('⚠️ Aucune pièce jointe ajoutée. Voulez-vous imprimer quand même ?');
+      if (!confirm) return;
+    }
+
+    if (!this.noteForm.valid) {
+      alert('⚠️ Veuillez remplir tous les champs obligatoires avant d\'imprimer.');
+      this.markFormGroupTouched(this.noteForm);
+      return;
+    }
+
+    window.print();
+  }
+
+  // Méthode pour marquer tous les champs comme touchés
+  private markFormGroupTouched(formGroup: FormGroup) {
+    Object.keys(formGroup.controls).forEach(key => {
+      const control = formGroup.get(key);
+      control?.markAsTouched();
+    });
+  }
+
+  // Méthode pour réinitialiser le formulaire
+  resetForm() {
+    this.noteForm.reset({
+      numero: '',
+      date: this.today,
+      objet: '',
+      bodyText: this.defaultBodyText
+    });
+    this.selectedFiles = [];
+    this.signatureChecked = false;
+    this.formSubmitted = false;
+    
+    if (this.fileInput) {
+      this.fileInput.nativeElement.value = '';
+    }
+  }
+
+  // Méthode pour obtenir la référence complète
+  getFullReference(): string {
+    const numero = this.noteForm.get('numero')?.value || '___';
+    return `N° 2024${numero}MEFP/SG/DGSI`;
+  }
+
+  // Validation des champs
+  get numeroInvalid(): boolean {
+    const control = this.noteForm.get('numero');
+    return !!(control && control.invalid && control.touched);
+  }
+
+  get objetInvalid(): boolean {
+    const control = this.noteForm.get('objet');
+    return !!(control && control.invalid && control.touched);
+  }
+
+  get dateInvalid(): boolean {
+    const control = this.noteForm.get('date');
+    return !!(control && control.invalid && control.touched);
+  }
+
+  get bodyTextInvalid(): boolean {
+    const control = this.noteForm.get('bodyText');
+    return !!(control && control.invalid && control.touched);
+  }
+  }
+
+  

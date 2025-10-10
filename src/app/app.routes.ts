@@ -7,11 +7,12 @@ import { GestionAgent } from './gestion-agent/gestion-agent';
 import { GestionConcert } from './gestion-concert/gestion-concert';
 import { Connexion } from './connexion/connexion';
 import { Inscription } from './inscription/inscription';
+import { CompteRendu } from './compte-rendu/compte-rendu';
 
 export const routes: Routes = [    
     {
         path:'',
-        redirectTo:'home',
+        redirectTo:'Connexion',
         pathMatch:'full'
     },
     
@@ -47,7 +48,14 @@ export const routes: Routes = [
                            {
     path:'Inscription',
     component: Inscription
+    },
+                               {
+    path:'Convocation',
+    component: Convocation
+    },
+                               {
+    path:'CompteRendu',
+    component: CompteRendu
     }
-
     
 ];

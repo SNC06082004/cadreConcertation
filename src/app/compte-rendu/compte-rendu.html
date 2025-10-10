@@ -1,0 +1,194 @@
+<div class="page-container">
+  <div class="document-wrapper">
+    <!-- En-tête -->
+    <div class="header">
+      <div class="header-content">
+        <!-- Partie gauche -->
+        <div class="header-left">
+          <div class="ministere">MINISTERE DE L'ECONOMIE, DES FINANCES</div>
+          <div class="ministere">ET DU DEVELOPPEMENT</div>
+          <div class="separator-line">────────────</div>
+          <div class="section-title">SECRETARIAT GENERAL</div>
+          <div class="separator-line-thin">────────────────</div>
+          <div class="section-title">DIRECTION GENERALE</div>
+          <div class="section-title">DES SERVICES INFORMATIQUES</div>
+          <div class="separator-line-thin">────────────────</div>
+          <div class="section-title">CELLULE D'APPUI TECHNIQUE</div>
+        </div>
+
+        <!-- Logo central -->
+        <div class="logo-container">
+          <img src="../logo-CR.png" alt="Logo" class="logo">
+        </div>
+
+        <!-- Partie droite -->
+        <div class="header-right">
+          <div class="burkina">BURKINA FASO</div>
+          <div class="devise">La patrie ou la mort,</div>
+          <div class="devise">nous vaincrons</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Titre principal -->
+    <div class="main-title">
+      <h1>COMPTE RENDU DU COMITE DE DIRECTION N°2021-05</h1>
+    </div>
+
+    <!-- Formulaire -->
+    <div class="form-container">
+      <!-- Date, Début, Fin -->
+      <div class="row-info">
+        <div class="info-item">
+          <span class="label">Date :</span>
+          <input
+            type="date"
+            [(ngModel)]="formData.date"
+            class="input-field"
+          />
+        </div>
+        <div class="info-item">
+          <span class="label">Début :</span>
+          <input
+            type="text"
+            [(ngModel)]="formData.debut"
+            class="input-field input-time"
+          />
+        </div>
+        <div class="info-item">
+          <span class="label">Fin :</span>
+          <input
+            type="text"
+            [(ngModel)]="formData.fin"
+            class="input-field input-time"
+          />
+        </div>
+      </div>
+
+      <!-- Lieu -->
+      <div class="field-row">
+        <span class="label">Lieu :</span>
+        <input
+          type="text"
+          [(ngModel)]="formData.lieu"
+          class="input-field-full"
+          placeholder="salle de réunion de la DGSI"
+        />
+      </div>
+
+      <!-- Présidente de séance -->
+      <div class="field-row">
+        <span class="label">Présidente de séance :</span>
+        <input
+          type="text"
+          [(ngModel)]="formData.presidenteSeance"
+          class="input-field-full"
+          placeholder="Fanta SOMBIE (DG)"
+        />
+      </div>
+
+      <!-- Rapporteur -->
+      <div class="field-row">
+        <span class="label">Rapporteur :</span>
+        <input
+          type="text"
+          [(ngModel)]="formData.rapporteur"
+          class="input-field-full"
+          placeholder="DOMBOUE M Victorien"
+        />
+      </div>
+
+      <!-- Participants -->
+      <div class="field-block">
+        <div class="label-block">Participants :</div>
+        <textarea
+          [(ngModel)]="formData.participants"
+          class="textarea-field"
+          rows="3"
+          placeholder="(voir liste de présence)"
+        ></textarea>
+      </div>
+
+      <!-- Ordre du jour -->
+      <div class="field-block">
+        <div class="label-block underline">Ordre du jour :</div>
+        <textarea
+          [(ngModel)]="formData.ordreJour"
+          class="textarea-field"
+          rows="5"
+          placeholder="1. Examen du tableau des missions et tâches (CAT) ;&#10;2. Examen et fonctionnement des services du mois d'avril et perspective pour le moi de juin 2021 (CCISE)&#10;3. Informations&#10;4. Divers."
+        ></textarea>
+      </div>
+
+      <!-- Corps de la lettre -->
+      <div class="field-block">
+        <textarea
+          [(ngModel)]="formData.corpsLettre"
+          class="textarea-field textarea-large"
+          rows="12"
+          placeholder="Contenu du compte rendu..."
+        ></textarea>
+      </div>
+
+      <!-- Signatures -->
+      <div class="signatures-section">
+        <!-- Le rapporteur -->
+        <div class="signature-block">
+          <div class="signature-title">Le rapporteur</div>
+          <div class="signature-space"></div>
+          <input
+            type="text"
+            [value]="formData.rapporteur"
+            class="signature-name"
+            readonly
+          />
+          <div class="signature-subtitle">Mazawan Victorien DOMBOUE</div>
+          <button
+            (click)="handleSignature('rapporteur')"
+            [disabled]="signatures.rapporteur"
+            [class.validated]="signatures.rapporteur"
+            class="btn-cachet"
+          >
+            <span class="btn-icon">✓</span>
+            {{ signatures.rapporteur ? 'Validé' : 'Cachet' }}
+          </button>
+        </div>
+
+        <!-- La présidente de séance -->
+        <div class="signature-block">
+          <div class="signature-title">La présidente de séance</div>
+          <div class="signature-space"></div>
+          <input
+            type="text"
+            [value]="formData.presidenteSeance"
+            class="signature-name"
+            readonly
+          />
+          <div class="signature-subtitle">Fanta SOMBIE</div>
+          <div class="signature-honor">Chevalier de l'ordre du mérite burkinabè</div>
+          <button
+            (click)="handleSignature('presidente')"
+            [disabled]="signatures.presidente"
+            [class.validated]="signatures.presidente"
+            class="btn-cachet"
+          >
+            <span class="btn-icon">✓</span>
+            {{ signatures.presidente ? 'Validé' : 'Cachet' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Boutons d'action -->
+      <div class="action-buttons no-print">
+        <button (click)="handleSend()" class="btn-action btn-send">
+          <span class="btn-icon">📤</span>
+          Envoyer
+        </button>
+        <button (click)="handlePrint()" class="btn-action btn-print">
+          <span class="btn-icon">🖨</span>
+          Imprimer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

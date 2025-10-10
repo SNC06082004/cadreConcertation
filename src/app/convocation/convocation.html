@@ -1,74 +1,166 @@
-<div class="lettre-container">
-  <div class="header">
-    <div class="left-header">
-      <p>{{ ministere }}</p>
-      <p>{{ secretariat }}</p>
-      <p>{{ directionGenerale }}</p>
+<form [formGroup]="noteForm" (ngSubmit)="submitForm()" class="note-container">
+  <!-- === ENTÊTE === -->
+  <header class="header">
+    <div class="header-left">
+      <p class="ministry">MINISTERE DE L'ECONOMIE, DES FINANCES<br>ET DE LA PROSPECTIVE</p>
+      <p class="separator">-------------------</p>
+      <p class="department">SECRETARIAT GENERAL</p>
+      <p class="separator">-------------------</p>
+      <p class="department">DIRECTION GENERALE<br>DES SYSTEMES D'INFORMATION</p>
+      <p class="separator">-------------------</p>
     </div>
-    <div class="center-header">
-      <img src="assets/dgsi_logo.png" alt="Logo DGSI" class="logo">
+    <div class="header-center">
+      <img src="../logo-menu.png" alt="Logo DGSI" class="logo" />
     </div>
-    <div class="right-header">
-      <p>{{ pays }}</p>
-      <p class="devise">{{ devise }}</p>
+    <div class="header-right">
+      <p class="country">BURKINA FASO</p>
+      <p class="devise"><em>Unité - Progrès - Justice</em></p>
+      <p class="separator">-------------------</p>
     </div>
+  </header>
+
+  <!-- === LIGNE NUMÉRO ET DATE === -->
+  <section class="reference-line">
+    <div class="numero-section">
+      <span class="label">N° 2024</span>
+      <input type="text" formControlName="numero" placeholder="___" class="numero-input" />
+      <span class="ref">MEFP/SG/DGSI</span>
+    </div>
+    <div class="date-section">
+      <span>Ouagadougou le </span>
+      <input type="date" formControlName="date" class="date-input" />
+    </div>
+  </section>
+
+  <!-- === DESTINATAIRES === -->
+  <section class="destinataire">
+    <p class="title-dest">Le Directeur Général des Systèmes Information</p>
+    <p class="a-label">A</p>
+    <p class="dest-label">Tout le personnel de la DGSI</p>
+    <p class="ville">OUAGADOUGOU</p>
+  </section>
+
+  <!-- === OBJET === -->
+  <div class="objet-section">
+    <p><strong><u>Objet :</u></strong> <input type="text" formControlName="objet" placeholder="session ordinaire 2024-01 AG-DGSI" class="objet-input" /></p>
   </div>
 
-  <div class="date-ref">
-    <p>{{ numeroRef }}</p>
-    <p>{{ villeDate }}</p>
-  </div>
-
-  <div class="adresse-destinataire">
-    <p>Le Directeur Général des Systèmes Information</p>
-    <p>A</p>
-    <p>Tous les membres du comité de direction de la DGSI</p>
-    <p class="ville-destinataire">OUAGADOUGOU</p>
-  </div>
-
-  <div class="objet">
-    <p><span class="bold">Objet :</span> {{ objet }}</p>
-  </div>
-
-  <div class="pieces-jointes">
-    <p><span class="bold">Pièces jointes</span> (Transmises par mail):</p>
-    <ul>
-      <li *ngFor="let piece of piecesJointes">- {{ piece }}</li>
-    </ul>
-  </div>
-
-  <div class="corps-lettre">
-    <p>
-      J'ai l'honneur de convier tous les membres du Comité de Direction de la DGSI à la première session
-      ordinaire de l'année 2024 dudit comité, prévue le <span class="bold">Vendredi 10 mai 2024</span> à partir de <span class="bold">14 heures 00 mn</span>
-      dans la salle de réunion de la DGSI autour de l'ordre du jour suivant :
+  <!-- === PIÈCES JOINTES === -->
+  <div class="attachments-section">
+    <p class="attachments-title">
+      <strong><u><em>Pièces jointes :</em></u></strong>
+      <em>(Transmises par mail) :</em>
     </p>
-    <ol>
-      <li *ngFor="let item of ordreDuJour">{{ item }}</li>
-    </ol>
-  </div>
-
-  <div class="dispositions">
-    <p><span class="bold">Les dispositions suivantes sont à observer :</span></p>
-    <ul>
-      <li *ngFor="let dispo of dispositions">- {{ dispo }}</li>
+    
+    <!-- Zone d'upload pour l'admin -->
+    <div class="file-upload-area">
+      <input 
+        type="file" 
+        id="attachments" 
+        multiple 
+        (change)="onFileChange($event)"
+        accept=".pdf,.doc,.docx,.xls,.xlsx"
+        #fileInput
+      />
+      <label for="attachments" class="file-upload-label">
+        📎 Cliquez pour ajouter des fichiers
+      </label>
+    </div>
+    
+    <!-- Liste des fichiers (avec tirets) -->
+    <ul class="files-list">
+      <li *ngFor="let file of selectedFiles; let i = index" class="file-item">
+        <span class="file-dash">–</span>
+        <span class="file-name"><em>{{ file.name }}</em></span>
+        <button type="button" class="remove-file-btn" (click)="removeFile(i)">✕</button>
+      </li>
+      <!-- Fichiers par défaut affichés -->
+      <li class="file-item-default" *ngIf="selectedFiles.length === 0">
+        <span class="file-dash">–</span>
+        <span class="file-name"><em>Compte rendu de la dernière Assemblée Générale de la DGSI</em></span>
+      </li>
+      <li class="file-item-default" *ngIf="selectedFiles.length === 0">
+        <span class="file-dash">–</span>
+        <span class="file-name"><em>Tableau des missions et tâches à examiner</em></span>
+      </li>
     </ul>
+    
+    <p class="required-file-note" *ngIf="selectedFiles.length === 0 && formSubmitted">
+      ⚠️ Veuillez ajouter au moins un fichier
+    </p>
   </div>
 
-  <div class="signature">
-    <p>Le Directeur Général</p>
-    <p class="directeur-nom">{{ directeurGeneral }}</p>
-    <p class="titre-directeur">{{ titreDirecteur }}</p>
-  </div>
-
-  <div class="footer">
-    <p>{{ contactInfo.ref }}</p>
-    <div class="contact-details">
-      <p>{{ contactInfo.adresse }}</p>
-      <p>{{ contactInfo.email }}</p>
-      <p>{{ contactInfo.bp }}</p>
-      <p>{{ contactInfo.tel }}</p>
-      <p>{{ contactInfo.web }}</p>
+  <!-- === CORPS ÉDITABLE === -->
+  <div class="body-text">
+    <div class="textarea-wrapper">
+      <textarea 
+        formControlName="bodyText" 
+        class="body-textarea"
+        rows="14"
+        placeholder="Saisissez le contenu de la note ici..."
+      ></textarea>
     </div>
   </div>
-</div>
+
+  <!-- === DISPOSITIONS === -->
+  <div class="dispositions-section">
+    <p class="dispositions-title"><em>– Les dispositions suivantes sont à observer :</em></p>
+    
+    <div class="dispositions-content">
+      <p class="disposition-item"><em>– Chaque responsable de dossier inscrit à l'ordre du jour rédigera les documents y afférents et les transmettra à tous les membres de l'AG par courrier électronique dans les délais indiqués ; tout autre document joint comme source d'information ou de vérification serait le bienvenu ;</em></p>
+      
+      <p class="disposition-item"><em>– L'échéance de transmission de tous les documents est le jeudi 15 Mai 2024 à 12h.</em></p>
+    </div>
+  </div>
+
+  <!-- === SIGNATURE === -->
+  <div class="signature-section">
+    <div class="signature-block">
+      <div class="stamp-area" *ngIf="signatureChecked">
+        <img src="assets/stamp.png" alt="Cachet" class="stamp" />
+      </div>
+      <div class="signature-name" *ngIf="signatureChecked">
+        <p class="director-name"><strong>Lassané OUEDRAOGO</strong></p>
+        <p class="director-title"><em>Chevalier de l'Ordre de l'Etalon</em></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- === PIED DE PAGE === -->
+  <footer class="footer-info">
+    <p class="footer-ref">Ps-GCR/EN-01 Version : 04-2023</p>
+    <div class="footer-details">
+      <div class="footer-row">
+        <span class="footer-address">876 avenue du Burkina, secteur 3</span>
+        <span class="footer-bp">01 BP 1132 Ouagadougou 01</span>
+        <span class="footer-tel">Tél: 25 49 00 66</span>
+      </div>
+      <div class="footer-row">
+        <span class="footer-email"><em>E-mail : it@finances.gouv.bf</em></span>
+        <span class="footer-web"><em>Web : www.it.finances.bf</em></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- === BOUTONS D'ACTION === -->
+  <div class="action-buttons">
+    <label class="signature-checkbox">
+      <input 
+        type="checkbox" 
+        [(ngModel)]="signatureChecked"
+        [ngModelOptions]="{standalone: true}"
+      />
+      <span class="checkbox-custom"></span>
+      <span class="checkbox-label">Valider et inclure la signature</span>
+    </label>
+    
+    <div class="button-group">
+      <button type="button" class="btn-print" (click)="printNote()">
+        🖨️ Imprimer
+      </button>
+      <button type="submit" class="btn-submit">
+        💾 Enregistrer
+      </button>
+    </div>
+  </div>
+</form>

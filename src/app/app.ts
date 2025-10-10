@@ -7,6 +7,8 @@ import { CustomDateAdapter } from './perso-date';
 import { DateAdapter } from 'angular-calendar';
 import { MAT_DATE_LOCALE, MatNativeDateModule } from '@angular/material/core';
 import { MatDatepickerModule } from '@angular/material/datepicker';
+import { Api } from './api';
+
 registerLocaleData(localeFr, 'fr');
 
 
@@ -25,6 +27,7 @@ registerLocaleData(localeFr, 'fr');
 })
 
 export class App {
+  constructor(private apiService: Api) {}
   protected readonly title = signal('cadreG');
   
   

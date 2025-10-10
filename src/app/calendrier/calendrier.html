@@ -1,252 +1,223 @@
-<div class="row text-center">
-  <div class="col-md-4">
-    <div class="btn-group">
-      <div
-        class="btn btn-primary"
-        mwlCalendarPreviousView
-        [view]="view"
-        [(viewDate)]="viewDate"
-        (viewDateChange)="closeOpenMonthViewDay()"
+<div class="max-w-7xl mx-auto p-4 bg-gray-50 min-h-screen">
+  
+  <!-- EN-TÊTE -->
+  <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+    <div class="flex justify-between items-center">
+      <h1 class="text-3xl font-bold text-gray-800 flex items-center gap-2">
+        📅 Calendrier des Cadres de Concertation
+      </h1>
+      <button
+        (click)="toggleModeEdition()"
+        [class]="modeEdition 
+          ? 'bg-red-500 hover:bg-red-600 text-white' 
+          : 'bg-blue-500 hover:bg-blue-600 text-white'"
+        class="px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
       >
-        Précédents
-      </div>
-      <div
-        class="btn btn-outline-secondary"
-        mwlCalendarToday
-        [(viewDate)]="viewDate"
-      >
-        Aujourd'hui  
-      </div>
-      <div
-        class="btn btn-primary"
-        mwlCalendarNextView
-        [view]="view"
-        [(viewDate)]="viewDate"
-        (viewDateChange)="closeOpenMonthViewDay()"
-      >
-        suivants
-      </div>
+        ✏️ {{ modeEdition ? 'Mode Consultation' : 'Mode Édition' }}
+      </button>
     </div>
   </div>
-  <div class="col-md-4">
-    <h3>{{ viewDate | calendarDate:(view + 'ViewTitle'): locale }}</h3>
-  </div>
-  <div class="col-md-4">
-    <div class="btn-group">
-      <div
-        class="btn btn-primary"
-        (click)="setView(CalendarView.Month)"
-        [class.active]="view === CalendarView.Month"
-      >
-        Mois
+
+  <!-- NAVIGATION -->
+  <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+    <div class="flex justify-between items-center">
+      <div class="flex gap-2">
+        <button
+          (click)="changerAnnee(-1)"
+          class="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+        >
+          ◀
+        </button>
+        <button
+          (click)="allerAujourdhui()"
+          class="px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-lg transition-colors"
+        >
+          Aujourd'hui
+        </button>
+        <button
+          (click)="changerAnnee(1)"
+          class="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+        >
+          ▶
+        </button>
       </div>
-      <div
-        class="btn btn-primary"
-        (click)="setView(CalendarView.Week)"
-        [class.active]="view === CalendarView.Week"
-      >
-        Semaine
-      </div>
-      <div
-        class="btn btn-primary"
-        (click)="setView(CalendarView.Day)"
-        [class.active]="view === CalendarView.Day"
-      >
-        Jours
-      </div>
+      <h2 class="text-2xl font-semibold text-gray-700">
+        Année {{ anneeActuelle }}
+      </h2>
     </div>
   </div>
-</div>
-<br />
 
-<div>
-  @switch (view) { 
-    @case (CalendarView.Month) {
-      <mwl-calendar-month-view
-        [viewDate]="viewDate"
-        [locale]="locale"
-        [weekStartsOn]="1"
-        [events]="events"
-        [refresh]="refresh"
-        [activeDayIsOpen]="activeDayIsOpen"
-        (dayClicked)="dayClicked($event.day)"
-        (eventClicked)="handleEvent('Clicked', $event.event)"
-        (eventTimesChanged)="eventTimesChanged($event)"
-        (viewRender)="addTooltipsToEvents()"
-      />
-    } 
-    @case (CalendarView.Week) {
-      <mwl-calendar-week-view
-        [viewDate]="viewDate"
-        [locale]="locale"
-        [weekStartsOn]="1"
-        [events]="events"
-        [refresh]="refresh"
-        (eventClicked)="handleEvent('Clicked', $event.event)"
-        (eventTimesChanged)="eventTimesChanged($event)"
-        (viewRender)="addTooltipsToEvents()"
-      />
-    } 
-    @case (CalendarView.Day) {
-      <mwl-calendar-day-view
-        [viewDate]="viewDate"
-        [events]="events"
-        [refresh]="refresh"
-        (eventClicked)="handleEvent('Clicked', $event.event)"
-        (eventTimesChanged)="eventTimesChanged($event)"
-        (viewRender)="addTooltipsToEvents()"
-      />
-    } 
-  }
-</div>
-
-<!-- Section d'édition - visible par défaut, cachée seulement si viewOnly=true -->
-@if (showEventEditor) {
-  <br /><br /><br />
-  <h3>
-    Editer vos évènements
-    <button class="btn btn-primary float-end" (click)="addEvent()">
-      ajouter
-    </button>
-    <div class="clearfix"></div>
-  </h3>
-  
-  <div class="alert alert-info">
-    <i class="fas fa-info-circle"></i>
-    <strong>Conseil :</strong> Survolez les points colorés dans le calendrier pour voir les tooltips personnalisés !
+  <!-- LÉGENDE -->
+  <div class="bg-white rounded-lg shadow-md p-4 mb-6">
+    <h3 class="font-semibold mb-3 text-gray-700">Légende :</h3>
+    <div class="flex flex-wrap gap-4">
+      @for (item of obtenirTypesConcertationArray(); track item.key) {
+        <div class="flex items-center gap-2">
+          <div 
+            class="w-4 h-4 rounded-full"
+            [style.background-color]="item.value.couleur"
+          ></div>
+          <span class="text-sm text-gray-700">
+            {{ item.value.nom }} ({{ obtenirNomFrequence(item.value.frequence) }})
+          </span>
+        </div>
+      }
+    </div>
   </div>
-  
-  <div class="table-responsive">
-    <table class="table table-bordered">
-      <thead>
-        <tr>
-          <th>Titre</th>
-          <th>Couleur principale</th>
-          <th>Couleur secondaire</th>
-          <th>Texte au survol</th>
-          <th>Début</th>
-          <th>Fin</th>
-          <th>Supprimer</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (event of events; track event) {
-        <tr>
-          <td>
-            <input
-              type="text"
-              class="form-control"
-              [(ngModel)]="event.title"
-              (keyup)="onEventTitleChange(event)"
-            />
-          </td>
-          <td>
-            <input
-              type="color"
-              [(ngModel)]="event.color!.primary"
-              (change)="refresh.next(); addTooltipsToEvents()"
-              class="form-control form-control-color"
-            />
-          </td>
-          <td>
-            <div class="d-flex gap-2">
-              <input
-                type="color"
-                [(ngModel)]="event.color!.secondary"
-                (change)="refresh.next(); addTooltipsToEvents()"
-                class="form-control form-control-color"
-                title="Couleur de fond"
-              />
-              <input
-                type="color"
-                [ngModel]="event.color?.secondaryText ?? '#1e90ff'"
-                (ngModelChange)="event.color!.secondaryText = $event"
-                (change)="refresh.next(); addTooltipsToEvents()"
-                class="form-control form-control-color"
-                title="Couleur du texte"
-              />
+
+  <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+    
+    <!-- GRILLE DES 12 MOIS -->
+    <div class="lg:col-span-3">
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        @for (mois of obtenirMoisArray(); track mois) {
+          <div class="bg-white rounded-lg shadow-md p-4">
+            <!-- Nom du mois -->
+            <h3 class="text-center font-semibold text-gray-700 mb-3">
+              {{ MOIS[mois] }}
+            </h3>
+
+            <!-- En-tête des jours -->
+            <div class="grid grid-cols-7 gap-1 mb-2">
+              @for (jour of JOURS; track jour) {
+                <div class="text-center text-xs font-semibold text-gray-600">
+                  {{ jour.substring(0, 1) }}
+                </div>
+              }
             </div>
-          </td>
-          <td>
-            <input
-              type="text"
-              class="form-control"
-              [ngModel]="event.meta?.tooltip || 'Texte au survol'"
-              (ngModelChange)="updateEventTooltip(event, $event)"
-              placeholder="Entrez le texte à afficher au survol"
-            />
-          </td>
-          <td>
-            <input
-              class="form-control"
-              type="text"
-              mwlFlatpickr
-              [(ngModel)]="event.start"
-              (ngModelChange)="refresh.next(); addTooltipsToEvents()"
-              [altInput]="true"
-              [convertModelValue]="true"
-              [enableTime]="true"
-              dateFormat="Y-m-dTH:i"
-              altFormat="j F Y H:i"
-              [locale]="frenchLocale"
-              placeholder="Non défini"
-            />
-          </td>
-          <td>
-            <input
-              class="form-control"
-              type="text"
-              mwlFlatpickr
-              [(ngModel)]="event.end"
-              (ngModelChange)="refresh.next(); addTooltipsToEvents()"
-              [altInput]="true"
-              [convertModelValue]="true"
-              [enableTime]="true"
-              dateFormat="Y-m-dTH:i"
-              altFormat="j F Y H:i"
-              [locale]="frenchLocale"
-              placeholder="Non défini"
-            />
-          </td>
-          <td>
-            <button class="btn btn-danger" (click)="deleteEvent(event)">
-              <i class="fas fa-trash"></i> Delete
-            </button>
-          </td>
-        </tr>
-        }
-      </tbody>
-    </table>
-  </div>
-} @else {
-  <!-- Bouton pour afficher l'éditeur quand on est en mode "consultation" -->
-  <div class="text-center mt-3">
-    <button class="btn btn-primary" (click)="toggleEventEditor()">
-      <i class="fas fa-edit"></i> Afficher l'éditeur d'événements
-    </button>
-  </div>
-}
 
-<ng-template #modalContent let-close="close">
-  <div class="modal-header">
-    <h5 class="modal-title">Action sur l'événement</h5>
-    <button type="button" class="close" (click)="close()">
-      <span aria-hidden="true">&times;</span>
-    </button>
-  </div>
-  <div class="modal-body">
-    <div>
-      Action:
-      <pre>{{ modalData?.action }}</pre>
+            <!-- Grille des jours -->
+            <div class="grid grid-cols-7 gap-1">
+              @for (jour of obtenirJoursDuMois(mois); track $index) {
+                <div
+                  [class]="'min-h-8 p-1 border rounded text-center ' + 
+                    (jour.horseMois ? 'bg-gray-50 text-gray-400' : 'bg-white') +
+                    (estAujourdhui(jour.date) ? ' ring-2 ring-blue-500' : '')"
+                >
+                  <div class="text-xs">
+                    {{ jour.date.getDate() }}
+                  </div>
+                  <div class="flex flex-wrap gap-1 justify-center mt-1">
+                    @for (event of obtenirEvenementsPourDate(jour.date); track event.id) {
+                      <button
+                        (click)="selectionnerEvenement(event)"
+                        class="w-4 h-4 rounded-full text-white text-xs font-bold flex items-center justify-center hover:opacity-80 transition-opacity"
+                        [style.background-color]="TYPES_CONCERTATION[event.type].couleur"
+                        [title]="event.titre + ' #' + event.numero"
+                      >
+                        {{ event.numero }}
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
     </div>
-    <div>
-      Événement:
-      <pre>{{ modalData?.event | json }}</pre>
+
+    <!-- PANNEAU LATÉRAL -->
+    <div class="space-y-4">
+      
+      <!-- PANNEAU D'AJOUT (MODE ÉDITION) -->
+      @if (modeEdition) {
+        <div class="bg-white rounded-lg shadow-md p-4">
+          <h3 class="font-semibold mb-3 text-gray-700">Ajouter un événement</h3>
+          <div class="space-y-2">
+            @for (item of obtenirTypesConcertationArray(); track item.key) {
+              <button
+                (click)="ajouterEvenement(item.key)"
+                class="w-full px-3 py-2 rounded-lg text-white text-sm flex items-center gap-2 hover:opacity-90 transition-opacity"
+                [style.background-color]="item.value.couleur"
+              >
+                ➕ {{ item.value.nom }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- DÉTAILS DE L'ÉVÉNEMENT SÉLECTIONNÉ -->
+      @if (eventSelectionne) {
+        <div class="bg-white rounded-lg shadow-md p-4">
+          <div class="flex justify-between items-start mb-3">
+            <h3 class="font-semibold text-gray-700">Détails</h3>
+            <button
+              (click)="fermerDetailsEvenement()"
+              class="text-gray-400 hover:text-gray-600"
+            >
+              ✕
+            </button>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <div class="flex items-center gap-2 mb-2">
+                <div
+                  class="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-bold"
+                  [style.background-color]="TYPES_CONCERTATION[eventSelectionne.type].couleur"
+                >
+                  {{ eventSelectionne.numero }}
+                </div>
+                <span class="font-medium text-gray-700">
+                  {{ eventSelectionne.titre }}
+                </span>
+              </div>
+              <p class="text-sm text-gray-600">
+                {{ formaterDate(eventSelectionne.date) }}
+              </p>
+            </div>
+
+            @if (modeEdition) {
+              <div class="space-y-2 pt-3 border-t">
+                <input
+                  type="date"
+                  [value]="obtenirDateISO(eventSelectionne.date)"
+                  (change)="modifierDateEvenement(eventSelectionne.id, $any($event.target).value)"
+                  class="w-full px-3 py-2 border rounded-lg text-sm"
+                />
+                @if (eventSelectionne.personnalise) {
+                  <button
+                    (click)="supprimerEvenement(eventSelectionne.id)"
+                    class="w-full px-3 py-2 bg-red-500 text-white rounded-lg text-sm flex items-center justify-center gap-2 hover:bg-red-600 transition-colors"
+                  >
+                    🗑️ Supprimer
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- LISTE DES PROCHAINS ÉVÉNEMENTS -->
+      <div class="bg-white rounded-lg shadow-md p-4">
+        <h3 class="font-semibold mb-3 text-gray-700">Prochains événements</h3>
+        <div class="space-y-2 max-h-96 overflow-y-auto">
+          @for (event of obtenirProchainsEvenements(); track event.id) {
+            <button
+              (click)="selectionnerEvenement(event)"
+              class="w-full text-left p-2 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
+            >
+              <div
+                class="w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
+                [style.background-color]="TYPES_CONCERTATION[event.type].couleur"
+              >
+                {{ event.numero }}
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="text-sm font-medium text-gray-700 truncate">
+                  {{ event.titre }}
+                </div>
+                <div class="text-xs text-gray-500">
+                  {{ formaterDateCourte(event.date) }}
+                </div>
+              </div>
+            </button>
+          }
+        </div>
+      </div>
+
     </div>
   </div>
-  <div class="modal-footer">
-    <button type="button" class="btn btn-outline-secondary" (click)="close()">
-      OK
-    </button>
-  </div>
-</ng-template>
+</div>

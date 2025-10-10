@@ -1,168 +1,609 @@
-.lettre-container {
-  font-family: 'Times New Roman', serif;
-  width: 21cm; /* A4 width */
-  margin: 2cm auto; /* Centered with top/bottom margin */
-  padding: 1.5cm;
-  border: 1px solid #eee;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-  background-color: #fff;
+/* ========================================
+   CONTENEUR PRINCIPAL
+   ======================================== */
+.note-container {
+  max-width: 210mm;
+  min-height: 297mm;
+  margin: 20px auto;
+  background: white;
+  padding: 25mm 20mm;
+  border: 1px solid #ccc;
+  font-family: "Times New Roman", serif;
+  color: #000;
+  font-size: 12pt;
   line-height: 1.5;
-  color: #333;
-  font-size: 11pt;
+  position: relative;
 }
 
+/* ========================================
+   EN-TÊTE
+   ======================================== */
 .header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 20px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 15px;
+  margin-bottom: 30px;
+  align-items: start;
 }
 
-.left-header, .right-header {
-  flex: 1;
+.header-left {
+  text-align: left;
+  font-size: 10pt;
+  line-height: 1.3;
 }
 
-.left-header p, .right-header p {
-  margin: 0;
+.header-left .ministry {
+  font-weight: bold;
+  text-transform: uppercase;
+  margin: 0 0 3px 0;
 }
 
-.right-header {
-  text-align: right;
+.header-left .separator {
+  margin: 3px 0;
+  font-weight: normal;
 }
 
-.devise {
-  font-style: italic;
-  margin-top: 5px !important; /* Adjust if needed */
+.header-left .department {
+  font-weight: bold;
+  text-transform: uppercase;
+  margin: 3px 0;
 }
 
-.center-header {
-  flex: 0 0 auto; /* Prevent stretching */
+.header-center {
   text-align: center;
-  margin: 0 20px;
+  padding: 0 20px;
 }
 
 .logo {
-  max-width: 100px; /* Adjust size as needed */
+  max-width: 120px;
   height: auto;
-  margin-bottom: 10px;
 }
 
-.date-ref {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 20px;
-  margin-bottom: 30px;
-}
-
-.date-ref p {
-  margin: 0;
-}
-
-.adresse-destinataire {
-  text-align: left;
-  margin-bottom: 30px;
-}
-
-.adresse-destinataire p {
-  margin: 0;
-}
-
-.ville-destinataire {
-  font-weight: bold;
-  margin-top: 10px;
-}
-
-.objet {
-  margin-top: 20px;
-  margin-bottom: 20px;
-}
-
-.pieces-jointes {
-  margin-bottom: 20px;
-}
-
-.pieces-jointes ul {
-  list-style-type: none; /* Remove default bullet */
-  padding-left: 0;
-  margin-top: 5px;
-}
-
-.pieces-jointes li {
-  margin-bottom: 5px;
-}
-
-.corps-lettre {
-  margin-bottom: 30px;
-}
-
-.corps-lettre p {
-  margin-bottom: 15px;
-}
-
-.corps-lettre ol {
-  padding-left: 20px;
-  margin-top: 10px;
-}
-
-.corps-lettre li {
-  margin-bottom: 8px;
-}
-
-.dispositions {
-  margin-bottom: 40px;
-}
-
-.dispositions ul {
-  list-style-type: none;
-  padding-left: 0;
-  margin-top: 10px;
-}
-
-.dispositions li {
-  margin-bottom: 8px;
-}
-
-.signature {
-  text-align: center;
-  margin-top: 50px;
-  margin-bottom: 50px;
-}
-
-.signature p {
-  margin: 0;
-}
-
-.directeur-nom {
-  font-weight: bold;
-  margin-top: 10px;
-  text-decoration: underline;
-}
-
-.titre-directeur {
-  font-style: italic;
+.header-right {
+  text-align: right;
   font-size: 10pt;
+  line-height: 1.3;
 }
 
-.footer {
-  border-top: 1px solid #ccc;
-  padding-top: 15px;
-  font-size: 9pt;
+.header-right .country {
+  font-weight: bold;
+  text-transform: uppercase;
+  margin: 0 0 3px 0;
+}
+
+.header-right .devise {
+  font-style: italic;
+  margin: 3px 0;
+}
+
+.header-right .separator {
+  margin: 3px 0;
+}
+
+/* ========================================
+   LIGNE RÉFÉRENCE ET DATE
+   ======================================== */
+.reference-line {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
-  margin-top: 30px;
+  align-items: center;
+  margin-top: 25px;
+  margin-bottom: 35px;
+  font-size: 11pt;
 }
 
-.contact-details {
+.numero-section {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.numero-section .label {
+  font-weight: bold;
+}
+
+.numero-input {
+  width: 120px;
+  border: none;
+  border-bottom: 1px solid #333;
+  outline: none;
+  font-size: 11pt;
+  padding: 2px 4px;
+  font-family: inherit;
+}
+
+.numero-section .ref {
+  font-weight: normal;
+}
+
+.date-section {
   text-align: right;
 }
 
-.contact-details p {
-  margin: 0;
+.date-input {
+  border: none;
+  border-bottom: 1px solid #333;
+  outline: none;
+  font-size: 11pt;
+  padding: 2px 4px;
+  font-family: inherit;
 }
 
-.bold {
+/* ========================================
+   DESTINATAIRES
+   ======================================== */
+.destinataire {
+  margin-top: 35px;
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.destinataire p {
+  margin: 8px 0;
+  font-size: 12pt;
+}
+
+.title-dest {
   font-weight: bold;
+}
+
+.a-label {
+  font-weight: bold;
+  margin: 12px 0 !important;
+}
+
+.dest-label {
+  font-weight: bold;
+}
+
+.ville {
+  font-weight: bold;
+  text-decoration: underline;
+  margin-top: 12px !important;
+}
+
+/* ========================================
+   OBJET
+   ======================================== */
+.objet-section {
+  margin: 25px 0 20px 0;
+  text-align: left;
+}
+
+.objet-section p {
+  margin: 0;
+  font-size: 12pt;
+  line-height: 1.5;
+}
+
+.objet-input {
+  border: none;
+  outline: none;
+  font-size: 12pt;
+  padding: 0;
+  font-family: inherit;
+  background: transparent;
+  width: auto;
+  min-width: 300px;
+}
+
+/* ========================================
+   PIÈCES JOINTES
+   ======================================== */
+.attachments-section {
+  margin: 20px 0 25px 0;
+}
+
+.attachments-title {
+  font-size: 12pt;
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+.file-upload-area {
+  margin: 10px 0;
+}
+
+.file-upload-area input[type="file"] {
+  display: none;
+}
+
+.file-upload-label {
+  display: inline-block;
+  padding: 8px 16px;
+  background: #f0f0f0;
+  border: 2px dashed #999;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 11pt;
+  transition: all 0.3s;
+}
+
+.file-upload-label:hover {
+  background: #e0e0e0;
+  border-color: #666;
+}
+
+.files-list {
+  list-style: none;
+  padding-left: 20px;
+  margin: 8px 0;
+}
+
+.file-item,
+.file-item-default {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 3px 0;
+  font-size: 12pt;
+  line-height: 1.5;
+}
+
+.file-dash {
+  font-weight: normal;
+  margin-right: 5px;
+}
+
+.file-name {
+  flex: 1;
+  font-style: italic;
+}
+
+.remove-file-btn {
+  background: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  font-size: 10pt;
+  line-height: 1;
+  transition: background 0.3s;
+  flex-shrink: 0;
+}
+
+.remove-file-btn:hover {
+  background: #c82333;
+}
+
+.required-file-note {
+  color: #dc3545;
+  font-size: 10pt;
+  margin-top: 8px;
+  font-style: italic;
+}
+
+/* ========================================
+   CORPS DU TEXTE ÉDITABLE
+   ======================================== */
+.body-text {
+  margin: 20px 0;
+  font-size: 12pt;
+  line-height: 1.6;
+}
+
+.textarea-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.body-textarea {
+  width: 100%;
+  min-height: 280px;
+  border: 2px solid #007bff;
+  padding: 15px;
+  font-family: "Times New Roman", serif;
+  font-size: 12pt;
+  line-height: 1.6;
+  text-align: justify;
+  resize: vertical;
+  outline: none;
+  border-radius: 6px;
+  transition: all 0.3s;
+  background-color: #f8f9ff;
+  box-shadow: 0 2px 5px rgba(0,123,255,0.1);
+}
+
+.body-textarea:focus {
+  border-color: #006400;
+  background-color: #fff;
+  box-shadow: 0 3px 8px rgba(0,100,0,0.15);
+}
+
+.body-textarea::placeholder {
+  color: #999;
+  font-style: italic;
+}
+
+/* ========================================
+   DISPOSITIONS
+   ======================================== */
+.dispositions-section {
+  margin: 25px 0 40px 0;
+}
+
+.dispositions-title {
+  margin: 0 0 10px 0;
+  font-style: italic;
+  font-size: 12pt;
+  line-height: 1.6;
+  text-indent: 20px;
+}
+
+.dispositions-content {
+  margin-left: 20px;
+}
+
+.disposition-item {
+  margin: 8px 0;
+  font-style: italic;
+  font-size: 12pt;
+  line-height: 1.6;
+  text-align: justify;
+  text-indent: 20px;
+}
+
+/* ========================================
+   SIGNATURE
+   ======================================== */
+.signature-section {
+  margin-top: 60px;
+  margin-bottom: 80px;
+  display: flex;
+  justify-content: flex-end;
+  padding-right: 40px;
+}
+
+.signature-block {
+  text-align: center;
+  position: relative;
+  width: 280px;
+}
+
+.stamp-area {
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+}
+
+.stamp {
+  max-width: 140px;
+  opacity: 0.6;
+}
+
+.signature-name {
+  margin-top: 25px;
+  position: relative;
+  z-index: 2;
+}
+
+.director-name {
+  margin: 0 0 5px 0;
+  font-weight: bold;
+  font-size: 12pt;
+}
+
+.director-title {
+  margin: 0;
+  font-style: italic;
+  font-size: 11pt;
+}
+
+/* ========================================
+   PIED DE PAGE
+   ======================================== */
+.footer-info {
+  position: absolute;
+  bottom: 15mm;
+  left: 20mm;
+  right: 20mm;
+  border-top: 2px solid #000;
+  padding-top: 6px;
+  font-size: 8.5pt;
+  line-height: 1.3;
+}
+
+.footer-ref {
+  font-style: italic;
+  margin-bottom: 6px;
+  font-size: 8.5pt;
+}
+
+.footer-details {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.footer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.footer-address,
+.footer-bp,
+.footer-tel,
+.footer-email,
+.footer-web {
+  font-size: 8.5pt;
+  white-space: nowrap;
+}
+
+.footer-email,
+.footer-web {
+  font-style: italic;
+}
+
+.footer-row:first-child {
+  margin-bottom: 2px;
+}
+
+/* ========================================
+   BOUTONS D'ACTION
+   ======================================== */
+.action-buttons {
+  margin-top: 50px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 25px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border-radius: 10px;
+  border: 2px solid #dee2e6;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.signature-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11pt;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+}
+
+.signature-checkbox input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+
+.checkbox-custom {
+  position: relative;
+  height: 24px;
+  width: 24px;
+  background-color: #fff;
+  border: 2px solid #006400;
+  border-radius: 5px;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.signature-checkbox:hover .checkbox-custom {
+  background-color: #f0f0f0;
+  transform: scale(1.05);
+}
+
+.signature-checkbox input[type="checkbox"]:checked ~ .checkbox-custom {
+  background-color: #006400;
+  border-color: #006400;
+}
+
+.signature-checkbox input[type="checkbox"]:checked ~ .checkbox-custom::after {
+  content: "✓";
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  position: absolute;
+}
+
+.checkbox-label {
+  font-weight: 500;
+  color: #333;
+}
+
+.button-group {
+  display: flex;
+  gap: 15px;
+}
+
+.btn-print,
+.btn-submit {
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12pt;
+  font-weight: bold;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.btn-print {
+  background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+  color: white;
+}
+
+.btn-print:hover {
+  background: linear-gradient(135deg, #5a6268 0%, #343a40 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+.btn-submit {
+  background: linear-gradient(135deg, #28a745 0%, #006400 100%);
+  color: white;
+}
+
+.btn-submit:hover {
+  background: linear-gradient(135deg, #218838 0%, #004d00 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+.btn-print:active,
+.btn-submit:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+/* ========================================
+   VALIDATION DES CHAMPS
+   ======================================== */
+.objet-input.ng-invalid.ng-touched,
+.numero-input.ng-invalid.ng-touched,
+.date-input.ng-invalid.ng-touched,
+.body-textarea.ng-invalid.ng-touched {
+  border-bottom: 2px solid #dc3545;
+}
+
+/* ========================================
+   MODE IMPRESSION
+   ======================================== */
+@media print {
+  .note-container {
+    margin: 0;
+    padding: 25mm 20mm;
+    border: none;
+    box-shadow: none;
+  }
+  
+  .action-buttons,
+  .file-upload-area,
+  .remove-file-btn {
+    display: none !important;
+  }
+  
+  .footer-info {
+    position: fixed;
+    bottom: 15mm;
+  }
+  
+  /* Éviter les coupures de page */
+  .header,
+  .destinataire,
+  .signature-section {
+    page-break-inside: avoid;
+  }
+  
+  .body-textarea {
+    border: none;
+    padding: 0;
+    min-height: auto;
+    height: auto;
+    white-space: pre-wrap;
+    background-color: transparent;
+    box-shadow: none;
+  }
 }
