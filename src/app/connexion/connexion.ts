@@ -1,3 +1,4 @@
+// connexion.component.ts
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
@@ -7,58 +8,86 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { RouterLink} from '@angular/router';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { Router, RouterLink } from '@angular/router';
+import { Auth } from '../auth';
+
 @Component({
   selector: 'app-connexion',
-    imports: [
+  imports: [
     CommonModule,
-    ReactiveFormsModule, // Essentiel pour les Reactive Forms
+    ReactiveFormsModule,
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
     MatIconModule,
     MatProgressSpinnerModule,
+    MatSnackBarModule,
     RouterLink
+
   ],
-  standalone:true,
+  standalone: true,
   templateUrl: './connexion.html',
   styleUrl: './connexion.css'
 })
 export class Connexion {
   loginForm: FormGroup;
-  hidePassword = true; // Pour gérer la visibilité du mot de passe
-  isLoading = false;   // Pour afficher le spinner de chargement
+  hidePassword = true;
+  isLoading = false;
 
-  constructor(private fb: FormBuilder) {
+  constructor(
+    private fb: FormBuilder,
+    private authService: Auth,
+    private router: Router,
+    private snackBar: MatSnackBar
+  ) {
     this.loginForm = this.fb.group({
-      // L'identifiant peut être un email, donc on vérifie le format
-      identifier: ['', [Validators.required, Validators.email]],
-      // Le mot de passe est simplement requis
+      identifier: ['', Validators.required], // <- Modification ici
       password: ['', Validators.required]
     });
   }
 
-  // Getter pratique pour accéder facilement aux contrôles du formulaire dans le template
-  get f() { return this.loginForm.controls; }
+  get f() { 
+    return this.loginForm.controls; 
+  }
 
   onSubmit(): void {
     if (this.loginForm.invalid) {
-      // Marquer tous les champs comme "touchés" pour afficher les erreurs
       this.loginForm.markAllAsTouched();
       return;
     }
 
     this.isLoading = true;
-    console.log("Données envoyées :", this.loginForm.value);
+    const { identifier, password } = this.loginForm.value;
 
-    // Simuler un appel API
-    setTimeout(() => {
-      this.isLoading = false;
-      // Ici, vous mettriez votre logique de connexion (appel HTTP, etc.)
-      // En cas de succès -> redirection
-      // En cas d'erreur -> afficher un message
-    }, 2000);
+    this.authService.login(identifier, password).subscribe({
+      next: (response: { success: any; message: string; }) => {
+        this.isLoading = false;
+        if (response.success) {
+          this.snackBar.open('Connexion réussie ! 🎉', 'Fermer', {
+            duration: 3000,
+            panelClass: ['success-snackbar']
+          });
+          // Redirection vers la page d'accueil
+          this.router.navigate(['/home']);
+        } else {
+          this.snackBar.open(response.message, 'Fermer', {
+            duration: 5000,
+            panelClass: ['error-snackbar']
+          });
+        }
+      },
+      error: (error: { error: { message: string; }; }) => {
+        this.isLoading = false;
+        console.error('Erreur de connexion:', error);
+        const message = error.error?.message || 'Erreur de connexion. Veuillez réessayer.';
+        this.snackBar.open(message, 'Fermer', {
+          duration: 5000,
+          panelClass: ['error-snackbar']
+        });
+      }
+    });
   }
 
   togglePasswordVisibility(): void {

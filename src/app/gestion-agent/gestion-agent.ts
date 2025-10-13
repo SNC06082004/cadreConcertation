@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, AfterViewInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
@@ -11,58 +11,77 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatSelectModule } from '@angular/material/select';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Agentform2 } from '../agentform2/agentform2';
+import { AgentApiService } from '../agent.sevice.crud'; // Assurez-vous d'avoir ce service
 
-
- // --- Interface de l'Agent ---
+// ⭐ --- NOUVELLE INTERFACE DE L'AGENT ---
 export interface Agent {
-  id: number;
-  firstName: string;
-  lastName: string;
-  email: string;
-  role: 'Admin' | 'Manager' | 'Agent'; // Exemple de rôle
-  status: 'Active' | 'Inactive';
+  idAg: number;         // ID de l'Agent
+  idServ?: number;      // Service n° (Clé étrangère optionnelle si non affiché)
+  sexe: string;         // Genre
+  nomAg: string;        // Nom
+  prenomAg: string;     // Prénom
+  structure: string;    // Structure
+  fonction: string;     // Fonction
+  region: string;       // Région
+  telAg: number;        // Contact
+  emailAg: string;      // Email
+  role: string;         // Rôle
 }
-
-// Données de simulation (à remplacer par votre appel API)
-const AGENT_DATA: Agent[] = [
-  { id: 1, firstName: 'Jean', lastName: 'Dupont', email: 'jean.dupont@example.com', role: 'Admin', status: 'Active' },
-  { id: 2, firstName: 'Marie', lastName: 'Curie', email: 'marie.curie@example.com', role: 'Manager', status: 'Active' },
-  { id: 3, firstName: 'Pierre', lastName: 'Martin', email: 'pierre.martin@example.com', role: 'Agent', status: 'Inactive' },
-  { id: 4, firstName: 'Sophie', lastName: 'Lefevre', email: 'sophie.lefevre@example.com', role: 'Agent', status: 'Active' },
-  // ... plus d'agents
-];
 
 @Component({
   selector: 'app-gestion-agent',
-  imports: [CommonModule,MatIconModule,MatButtonModule,MatSelectModule,ReactiveFormsModule,MatSortModule,MatFormFieldModule,
-            MatInputModule,MatPaginatorModule,MatTableModule
+  imports: [
+    CommonModule, MatIconModule, MatButtonModule, MatSelectModule, ReactiveFormsModule, 
+    MatSortModule, MatFormFieldModule, MatInputModule, MatPaginatorModule, MatTableModule
   ],
   templateUrl: './gestion-agent.html',
   styleUrl: './gestion-agent.css'
 })
-export class GestionAgent implements OnInit{
- // Colonnes à afficher dans le tableau Mat-Table
-  displayedColumns: string[] = ['id', 'firstName', 'lastName', 'email', 'role', 'status', 'actions'];
+export class GestionAgent implements OnInit, AfterViewInit {
+  
+  // ⭐ COLONNES MISES À JOUR pour correspondre aux options demandées
+  displayedColumns: string[] = [
+    'idServ', 'sexe', 'nomPrenom', 'structure', 'fonction', 
+    'region', 'telAg', 'emailAg', 'role', 'actions'
+  ];
 
-  // Source de données pour le tableau, compatible avec MatTable
-  dataSource = new MatTableDataSource(AGENT_DATA);
-
-  // Pour la pagination et le tri
+  dataSource = new MatTableDataSource<Agent>();
+  
+  private dialog = inject(MatDialog);
+  private apiService = inject(AgentApiService); // Injection du service API
+  
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
-  constructor(private dialog: MatDialog) { } // MatDialog pour les fenêtres modales
-
   ngOnInit() {
-    // Initialisation, pour l'instant on utilise les données de simulation
+    this.loadAgents();
   }
 
   ngAfterViewInit() {
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
+    // Les paginator et sort sont appliqués après le chargement des données
   }
-
-  // --- Fonctionnalités du tableau ---
+  
+  // ⭐ NOUVELLE LOGIQUE DE CHARGEMENT
+  loadAgents() {
+    this.apiService.getAgents().subscribe({
+      next: (data) => {
+        this.dataSource = new MatTableDataSource(data);
+        this.dataSource.paginator = this.paginator;
+        this.dataSource.sort = this.sort;
+        
+        // Custom Filter pour permettre la recherche sur 'Nom Prénom'
+        this.dataSource.filterPredicate = (data: Agent, filter: string) => {
+          const dataStr = 
+            `${data.idServ} ${data.sexe} ${data.nomAg} ${data.prenomAg} ${data.structure} 
+             ${data.fonction} ${data.region} ${data.telAg} ${data.emailAg} ${data.role}`.toLowerCase();
+          return dataStr.includes(filter);
+        };
+      },
+      error: (err) => {
+        console.error("Erreur de chargement des agents:", err);
+      }
+    });
+  }
 
   // RECHERCHER un agent (filtre global)
   applyFilter(event: Event) {
@@ -74,56 +93,44 @@ export class GestionAgent implements OnInit{
     }
   }
 
-  // OUVRIR LA MODALE (Création/Modification)
+  // OUVRIR LA MODALE pour Ajouter/Modifier (uniquement le Rôle)
   openAgentDialog(agent?: Agent) {
-    // Dans un cas réel, vous passeriez l'Agent au composant de la modale
-    // et utiliseriez 'afterClosed()' pour mettre à jour la liste.
     const dialogRef = this.dialog.open(Agentform2, {
       width: '400px',
-      data: agent ? { ...agent } : null // Passer une copie pour ne pas modifier l'objet original
+      data: agent ? { ...agent } : null
     });
 
     dialogRef.afterClosed().subscribe(result => {
-      if (result) {
-        console.log('Action sur agent :', result);
-        // Logique de mise à jour de la liste ou d'appel API
-        this.refreshAgentList();
+      if (result && agent) {
+        // ⭐ LOGIQUE DE MODIFICATION DU RÔLE SEULEMENT
+        this.apiService.updateAgentRole(agent.idAg, result.role).subscribe({
+            next: () => this.loadAgents(),
+            error: (err) => console.error("Échec de la mise à jour du rôle:", err)
+        });
+      } else if (result) {
+        // Logique d'ajout (si votre modale permet l'ajout)
+        this.loadAgents();
       }
     });
   }
 
   // SUPPRIMER un agent
   deleteAgent(agent: Agent) {
-    if (confirm(`Êtes-vous sûr de vouloir supprimer l'agent ${agent.firstName} ${agent.lastName} ?`)) {
-      console.log('Suppression de l\'agent :', agent.id);
-      // Logique d'appel API pour la suppression
-      this.refreshAgentList();
+    if (confirm(`Êtes-vous sûr de vouloir supprimer l'agent ${agent.prenomAg} ${agent.nomAg} ?`)) {
+      this.apiService.deleteAgent(agent.idAg).subscribe({
+        next: () => this.loadAgents(),
+        error: (err) => console.error("Échec de la suppression:", err)
+      });
     }
   }
   
-  // Attribuer/MODIFIER un rôle (Ouverture de la même modale pour modifier)
+  // Attribuer/MODIFIER un rôle (Ouverture de la même modale)
   editRole(agent: Agent) {
     this.openAgentDialog(agent);
   }
 
-  // MODIFIER un agent (Ouverture de la même modale pour modifier)
+  // Redirige la modification vers la modification du rôle uniquement
   editAgent(agent: Agent) {
-    this.openAgentDialog(agent);
-  }
-
-  // SIMULER le rafraîchissement des données
-  refreshAgentList() {
-    // Dans un cas réel, cela déclencherait un appel API pour obtenir la liste mise à jour.
-    console.log("Rafraîchissement de la liste des agents...");
-    // Pour cet exemple, une simple réaffectation (sans effet réel sur AGENT_DATA)
-    this.dataSource = new MatTableDataSource(AGENT_DATA); 
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
+    this.editRole(agent);
   }
 }
-
-
-
-
-
-

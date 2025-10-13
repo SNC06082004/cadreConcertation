@@ -29,6 +29,29 @@
 
         <div class="form-row">
           <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Sexe</mat-label>
+            <mat-select formControlName="sexe">
+              <mat-option value="M">Masculin</mat-option>
+              <mat-option value="F">Féminin</mat-option>
+            </mat-select>
+            <mat-icon matSuffix>wc</mat-icon>
+            <mat-error *ngIf="f['sexe'].touched && f['sexe'].hasError('required')">
+              Le sexe est requis.
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Région</mat-label>
+            <input matInput formControlName="region" placeholder="Centre">
+            <mat-icon matSuffix>location_on</mat-icon>
+            <mat-error *ngIf="f['region'].touched && f['region'].hasError('required')">
+              La région est requise.
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="form-field">
             <mat-label>Identifiant</mat-label>
             <input matInput formControlName="identifiant" placeholder="alice.d">
             <mat-icon matSuffix>badge</mat-icon>
@@ -59,17 +82,49 @@
 
         <div class="form-row">
           <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Fonction</mat-label>
+            <mat-select formControlName="fonction">
+              <mat-option value="Directeur Général">Directeur Général</mat-option>
+              <mat-option value="Directeur Technique">Directeur Technique</mat-option>
+              <mat-option value="Chef de services">Chef de services</mat-option>
+              <mat-option value="Agent">Agent</mat-option>
+            </mat-select>
+            <mat-icon matSuffix>work</mat-icon>
+            <mat-error *ngIf="f['fonction'].touched && f['fonction'].hasError('required')">
+              La fonction est requise.
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Structure</mat-label>
+            <mat-select formControlName="structure">
+              <mat-option value="DRS">DRS</mat-option>
+              <mat-option value="SRH">SRH</mat-option>
+              <mat-option value="DLE">DLE</mat-option>
+              <mat-option value="CCI-SE">CCI-SE</mat-option>
+              <mat-option value="DPE">DPE</mat-option>
+              <mat-option value="CAT">CAT</mat-option>
+            </mat-select>
+            <mat-icon matSuffix>business</mat-icon>
+            <mat-error *ngIf="f['structure'].touched && f['structure'].hasError('required')">
+              La structure est requise.
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="form-field">
             <mat-label>Mot de passe</mat-label>
             <input matInput formControlName="password" [type]="hidePassword ? 'password' : 'text'" 
-                   matTooltip="Doit contenir min. 8 caractères, 1 majuscule, 1 minuscule, 1 chiffre, 1 caractère spécial (@$!%*?&).">
+                   matTooltip="Minimum 6 caractères">
             <button mat-icon-button matSuffix (click)="hidePassword = !hidePassword" type="button">
               <mat-icon>{{hidePassword ? 'visibility_off' : 'visibility'}}</mat-icon>
             </button>
             <mat-error *ngIf="f['password'].touched && f['password'].hasError('required')">
               Mot de passe requis.
             </mat-error>
-            <mat-error *ngIf="f['password'].touched && f['password'].hasError('pattern')">
-              Le mot de passe est trop faible.
+            <mat-error *ngIf="f['password'].touched && f['password'].hasError('minlength')">
+              Minimum 6 caractères.
             </mat-error>
           </mat-form-field>
 

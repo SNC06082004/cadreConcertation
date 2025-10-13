@@ -1,85 +1,92 @@
 <div class="agent-manager-container">
-  
-  <header class="header">
-    <h2>Gestion des Agents</h2>
-    <button mat-flat-button color="primary" (click)="openAgentDialog()">
-      <mat-icon>add</mat-icon> Ajouter un Agent
-    </button>
-  </header>
+  
+  <header class="header">
+    <h2>Gestion des Agents</h2>
+    <button mat-flat-button color="primary" (click)="openAgentDialog()">
+      <mat-icon>add</mat-icon> Ajouter un Agent
+    </button>
+  </header>
 
-  <mat-form-field appearance="outline" class="search-field">
-    <mat-label>Rechercher un agent...</mat-label>
-    <input matInput (keyup)="applyFilter($event)" placeholder="Ex. Jean Dupont, Admin" #input>
-    <mat-icon matSuffix>search</mat-icon>
-  </mat-form-field>
+  <mat-form-field appearance="outline" class="search-field">
+    <mat-label>Rechercher un agent...</mat-label>
+    <input matInput (keyup)="applyFilter($event)" placeholder="Ex. Jean Dupont, Admin" #input>
+    <mat-icon matSuffix>search</mat-icon>
+  </mat-form-field>
 
-  <div class="mat-elevation-z8 table-responsive">
-    <table mat-table [dataSource]="dataSource" matSort>
+  <div class="mat-elevation-z8 table-responsive">
+    <table mat-table [dataSource]="dataSource" matSort>
 
-      <ng-container matColumnDef="id">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> ID </th>
-        <td mat-cell *matCellDef="let agent"> {{agent.id}} </td>
-      </ng-container>
+            <ng-container matColumnDef="idServ">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Service N° </th>
+        <td mat-cell *matCellDef="let agent"> {{agent.idServ || 'N/A'}} </td>
+      </ng-container>
 
-      <ng-container matColumnDef="firstName">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Prénom </th>
-        <td mat-cell *matCellDef="let agent"> {{agent.firstName}} </td>
-      </ng-container>
+            <ng-container matColumnDef="sexe">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Genre </th>
+        <td mat-cell *matCellDef="let agent"> {{agent.sexe}} </td>
+      </ng-container>
 
-      <ng-container matColumnDef="lastName">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Nom </th>
-        <td mat-cell *matCellDef="let agent"> {{agent.lastName}} </td>
-      </ng-container>
+            <ng-container matColumnDef="nomPrenom">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Nom & Prénom </th>
+        <td mat-cell *matCellDef="let agent"> {{agent.nomAg}} {{agent.prenomAg}} </td>
+      </ng-container>
 
-      <ng-container matColumnDef="email">
-        <th mat-header-cell *matHeaderCellDef> Email </th>
-        <td mat-cell *matCellDef="let agent"> {{agent.email}} </td>
-      </ng-container>
-
-      <ng-container matColumnDef="role">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Rôle </th>
-        <td mat-cell *matCellDef="let agent"> 
-          <span class="role-tag" [ngClass]="agent.role.toLowerCase()">{{agent.role}}</span> 
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="status">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Statut </th>
-        <td mat-cell *matCellDef="let agent"> 
-          <mat-icon [color]="agent.status === 'Active' ? 'accent' : 'warn'">
-            {{ agent.status === 'Active' ? 'check_circle' : 'cancel' }}
-          </mat-icon>
-          {{agent.status}} 
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="actions">
-        <th mat-header-cell *matHeaderCellDef> Actions </th>
-        <td mat-cell *matCellDef="let agent">
-          
-          <button mat-icon-button color="accent" (click)="editAgent(agent)" title="Modifier l'agent et son rôle">
-            <mat-icon>edit</mat-icon>
-          </button>
-          
-          <button mat-icon-button color="warn" (click)="deleteAgent(agent)" title="Supprimer l'agent">
-            <mat-icon>delete</mat-icon>
-          </button>
-          
-        </td>
-      </ng-container>
-
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+            <ng-container matColumnDef="structure">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Structure </th>
+        <td mat-cell *matCellDef="let agent"> {{agent.structure}} </td>
+      </ng-container>
       
-      <tr class="mat-row no-data-row" *matNoDataRow>
-        <td class="mat-cell" [attr.colspan]="displayedColumns.length">
-          Aucun agent ne correspond à votre recherche "{{input.value}}"
-        </td>
-      </tr>
-      
-    </table>
+            <ng-container matColumnDef="fonction">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Fonction </th>
+        <td mat-cell *matCellDef="let agent"> {{agent.fonction}} </td>
+      </ng-container>
 
-    <mat-paginator [pageSizeOptions]="[5, 10, 25, 100]" showFirstLastButtons></mat-paginator>
-  </div>
+            <ng-container matColumnDef="region">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Région </th>
+        <td mat-cell *matCellDef="let agent"> {{agent.region}} </td>
+      </ng-container>
 
+            <ng-container matColumnDef="telAg">
+        <th mat-header-cell *matHeaderCellDef> Contact </th>
+        <td mat-cell *matCellDef="let agent"> {{agent.telAg}} </td>
+      </ng-container>
+
+            <ng-container matColumnDef="emailAg">
+        <th mat-header-cell *matHeaderCellDef> Email </th>
+        <td mat-cell *matCellDef="let agent"> {{agent.emailAg}} </td>
+      </ng-container>
+
+            <ng-container matColumnDef="role">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Rôle </th>
+        <td mat-cell *matCellDef="let agent"> 
+          <span class="role-tag" [ngClass]="agent.role?.toLowerCase()">{{agent.role}}</span> 
+        </td>
+      </ng-container>
+
+            <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef> Actions </th>
+        <td mat-cell *matCellDef="let agent">
+          
+                    <button mat-icon-button color="accent" (click)="editRole(agent)" title="Modifier le rôle">
+            <mat-icon>edit</mat-icon>
+          </button>
+          
+          <button mat-icon-button color="warn" (click)="deleteAgent(agent)" title="Supprimer l'agent">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      
+      <tr class="mat-row no-data-row" *matNoDataRow>
+        <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+          Aucun agent ne correspond à votre recherche "{{input.value}}"
+        </td>
+      </tr>
+    </table>
+
+    <mat-paginator [pageSizeOptions]="[5, 10, 25, 100]" showFirstLastButtons></mat-paginator>
+  </div>
 </div>

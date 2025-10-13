@@ -11,8 +11,11 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { RouterLink } from '@angular/router';
+import { MatSelectModule } from '@angular/material/select';
+import { Router, RouterLink } from '@angular/router';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { Api } from '../api';
 
 /**
  * Validateur personnalisé pour vérifier que deux champs sont identiques.
@@ -35,9 +38,11 @@ export const passwordMatchValidator: ValidatorFn = (control: AbstractControl): V
     return null;
   }
 };
+
+
 @Component({
   selector: 'app-inscription',
-    imports: [
+  imports: [
     CommonModule,
     ReactiveFormsModule,
     RouterLink,
@@ -48,7 +53,9 @@ export const passwordMatchValidator: ValidatorFn = (control: AbstractControl): V
     MatIconModule,
     MatProgressBarModule,
     MatTooltipModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    MatSelectModule,
+    MatSnackBarModule
   ],
   templateUrl: './inscription.html',
   styleUrl: './inscription.css'
@@ -65,24 +72,28 @@ export class Inscription implements OnInit, OnDestroy {
   
   private passwordSubscription!: Subscription;
 
-  constructor(private fb: FormBuilder) {}
+  constructor(
+    private fb: FormBuilder,
+    private apiService: Api,
+    private router: Router,
+    private snackBar: MatSnackBar
+  ) {}
 
   ngOnInit(): void {
-    // Regex pour un mot de passe fort :
-    // Au moins 8 caractères, une majuscule, une minuscule, un chiffre, et un caractère spécial
-    const strongPasswordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
-
     this.inscriptionForm = this.fb.group({
       nom: ['', Validators.required],
       prenom: ['', Validators.required],
+      sexe: ['', Validators.required],
+      region: ['Centre', Validators.required], // Valeur par défaut "Centre"
       identifiant: ['', [Validators.required, Validators.minLength(4)]],
       email: ['', [Validators.required, Validators.email]],
-      tel: ['', [Validators.required, Validators.pattern('^[0-9]{8,12}$')]], // Simple validation pour 8 à 12 chiffres
-      password: ['', [Validators.required, Validators.pattern(strongPasswordRegex)]],
+      tel: ['', [Validators.required, Validators.pattern('^[0-9]{8,12}$')]],
+      fonction: ['', Validators.required],
+      structure: ['', Validators.required],
+      password: ['', [Validators.required, Validators.minLength(6)]], // Validation simplifiée
       confirmPassword: ['', Validators.required],
-    }, { validators: passwordMatchValidator }); // Appliquer le validateur personnalisé au groupe
+    }, { validators: passwordMatchValidator });
 
-    // S'abonner aux changements du champ mot de passe pour mettre à jour la barre de force
     const passwordControl = this.inscriptionForm.get('password');
     if (passwordControl) {
       this.passwordSubscription = passwordControl.valueChanges.subscribe(value => {
@@ -97,27 +108,27 @@ export class Inscription implements OnInit, OnDestroy {
     }
   }
 
-  // Méthode pour calculer la force du mot de passe
   updatePasswordStrength(password: string): void {
     let score = 0;
-    if (/[a-z]/.test(password)) score++;
-    if (/[A-Z]/.test(password)) score++;
-    if (/[0-9]/.test(password)) score++;
-    if (/[@$!%*?&]/.test(password)) score++;
-    if (password.length >= 8) score++;
     
-    this.passwordStrength = (score / 5) * 100;
+    // Critères simplifiés
+    if (password.length >= 6) score += 2; // Longueur minimale
+    if (password.length >= 8) score++; // Bonne longueur
+    if (/[a-z]/.test(password)) score++; // Minuscule
+    if (/[A-Z]/.test(password)) score++; // Majuscule
+    if (/[0-9]/.test(password)) score++; // Chiffre
+    
+    this.passwordStrength = (score / 6) * 100;
 
     if (this.passwordStrength < 50) {
-      this.passwordStrengthColor = 'warn'; // Rouge
-    } else if (this.passwordStrength < 80) {
-      this.passwordStrengthColor = 'accent'; // Jaune/Orange
+      this.passwordStrengthColor = 'warn';
+    } else if (this.passwordStrength < 75) {
+      this.passwordStrengthColor = 'accent';
     } else {
-      this.passwordStrengthColor = 'primary'; // Vert/Bleu
+      this.passwordStrengthColor = 'primary';
     }
   }
-
-  // Getters pour un accès facile dans le template
+  
   get f() { return this.inscriptionForm.controls; }
 
   onSubmit(): void {
@@ -128,18 +139,58 @@ export class Inscription implements OnInit, OnDestroy {
     
     this.isLoading = true;
     const formData = this.inscriptionForm.value;
-    // IMPORTANT: Ne jamais logger les mots de passe en production
-    console.log("Formulaire soumis et valide !", {
+
+    // Préparer les données pour l'API
+    const inscriptionData = {
       nom: formData.nom,
       prenom: formData.prenom,
+      sexe: formData.sexe,
+      region: formData.region,
       identifiant: formData.identifiant,
       email: formData.email,
-      tel: formData.tel
-    });
+      tel: formData.tel,
+      fonction: formData.fonction,
+      structure: formData.structure,
+      password: formData.password
+    };
 
-    setTimeout(() => {
-      this.isLoading = false;
-      // Logique d'appel API ici
-    }, 2000);
+    // Appel à l'API
+    this.apiService.inscrireAgent(inscriptionData).subscribe({
+      next: (response: { success: any; }) => {
+        this.isLoading = false;
+        if (response.success) {
+          // Afficher un message de succès
+          this.snackBar.open('Inscription réussie ! Vous pouvez maintenant vous connecter.', 'Fermer', {
+            duration: 5000,
+            horizontalPosition: 'center',
+            verticalPosition: 'top',
+            panelClass: ['success-snackbar']
+          });
+
+          // Réinitialiser le formulaire
+          this.inscriptionForm.reset();
+          // Remettre la valeur par défaut de la région
+          this.inscriptionForm.patchValue({ region: 'Centre' });
+
+          // Rediriger vers la page de connexion après 2 secondes
+          setTimeout(() => {
+            this.router.navigate(['/Connexion']);
+          }, 2000);
+        }
+      },
+      error: (error: { error: { message: string; }; }) => {
+        this.isLoading = false;
+        console.error('Erreur lors de l\'inscription:', error);
+        
+        // Afficher un message d'erreur
+        const errorMessage = error.error?.message || 'Une erreur est survenue lors de l\'inscription';
+        this.snackBar.open(errorMessage, 'Fermer', {
+          duration: 5000,
+          horizontalPosition: 'center',
+          verticalPosition: 'top',
+          panelClass: ['error-snackbar']
+        });
+      }
+    });
   }
 }

@@ -8,6 +8,8 @@ import { GestionConcert } from './gestion-concert/gestion-concert';
 import { Connexion } from './connexion/connexion';
 import { Inscription } from './inscription/inscription';
 import { CompteRendu } from './compte-rendu/compte-rendu';
+import { Gestiondirection } from './gestiondirection/gestiondirection';
+import { Gestionservices } from './gestionservices/gestionservices';
 
 export const routes: Routes = [    
     {
@@ -56,6 +58,14 @@ export const routes: Routes = [
                                {
     path:'CompteRendu',
     component: CompteRendu
+    },
+                                   {
+    path:'Gestiondirection',
+    component: Gestiondirection
+    },
+                               {
+    path:'Gestionservices',
+    component: Gestionservices
     }
     
 ];

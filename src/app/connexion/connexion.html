@@ -9,14 +9,11 @@
       <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
 
         <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Email</mat-label>
-          <input matInput formControlName="identifier" placeholder="exemple@domaine.com" type="email">
-          <mat-icon matSuffix>alternate_email</mat-icon>
+          <mat-label>Identifiant</mat-label>
+          <input matInput formControlName="identifier" placeholder="Votre identifiant" type="text">
+          <mat-icon matSuffix>person</mat-icon>
           <mat-error *ngIf="f['identifier'].touched && f['identifier'].hasError('required')">
-            L'email est requis.
-          </mat-error>
-          <mat-error *ngIf="f['identifier'].touched && f['identifier'].hasError('email')">
-            Veuillez entrer un email valide.
+            L'identifiant est requis.
           </mat-error>
         </mat-form-field>
 
@@ -41,11 +38,11 @@
 
       <mat-card-content>
 
-  <div class="signup-container">
-    <span>Pas encore de compte ?</span>
-    <a mat-button routerLink="/Inscription">S'inscrire</a>
-  </div>
-  </mat-card-content>
+        <div class="signup-container">
+          <span>Pas encore de compte ?</span>
+          <a mat-button routerLink="/Inscription">S'inscrire</a>
+        </div>
+      </mat-card-content>
     </mat-card-content>
   </mat-card>
 </div>

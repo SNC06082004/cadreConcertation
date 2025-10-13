@@ -1,6 +1,7 @@
+/* gestion-agent.css (Base conservée + ajustements mineurs) */
 .agent-manager-container {
   padding: 20px;
-  max-width: 1200px;
+  max-width: 100%; /* Permet d'occuper toute la largeur */
   margin: 0 auto;
 }
 
@@ -21,13 +22,18 @@ h2 {
   margin-bottom: 20px;
 }
 
+.mat-elevation-z8 {
+    width: 100%;
+}
+
 .table-responsive {
-  overflow-x: auto; 
+  overflow-x: auto; /* ⭐ IMPORTANT: Permet le défilement horizontal si le tableau est trop large */
 }
 
 
 table {
   width: 100%;
+  min-width: 1200px; /* Force une largeur minimale pour les nombreuses colonnes */
 }
 
 .mat-header-cell {
@@ -35,7 +41,17 @@ table {
   color: #333;
 }
 
+/* ⭐ Styles spécifiques pour les colonnes, si nécessaire */
+td.mat-column-telAg, td.mat-column-emailAg {
+    font-size: 0.9em;
+}
 
+td.mat-column-actions {
+    white-space: nowrap;
+    min-width: 80px;
+}
+
+/* Styles des Rôles (Conservés) */
 .role-tag {
   display: inline-block;
   padding: 4px 8px;
@@ -60,35 +76,9 @@ table {
   color: #2196f3; 
 }
 
-
 .no-data-row {
   height: 50px;
   text-align: center;
   font-style: italic;
   color: #777;
 }
-
-td.mat-column-actions {
-  white-space: nowrap;
-}
-
-/* ... styles précédents ... */
-
-.login-button {
-  height: 48px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-/* ▼▼▼ STYLES AJOUTÉS ▼▼▼ */
-.signup-container {
-  text-align: center;
-  margin-top: 20px;
-}
-
-.signup-container span {
-  margin-right: 8px;
-  color: rgba(0, 0, 0, 0.6);
-}
-/* ▲▲▲ FIN DES STYLES AJOUTÉS ▲▲▲ */
