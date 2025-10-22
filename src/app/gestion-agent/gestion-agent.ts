@@ -41,7 +41,7 @@ export class GestionAgent implements OnInit, AfterViewInit {
   
   // ⭐ COLONNES MISES À JOUR pour correspondre aux options demandées
   displayedColumns: string[] = [
-    'idServ', 'sexe', 'nomPrenom', 'structure', 'fonction', 
+     'sexe', 'nomPrenom', 'structure', 'fonction', 
     'region', 'telAg', 'emailAg', 'role', 'actions'
   ];
 
@@ -61,7 +61,7 @@ export class GestionAgent implements OnInit, AfterViewInit {
     // Les paginator et sort sont appliqués après le chargement des données
   }
   
-  // ⭐ NOUVELLE LOGIQUE DE CHARGEMENT
+  // LOGIQUE DE CHARGEMENT
   loadAgents() {
     this.apiService.getAgents().subscribe({
       next: (data) => {
@@ -93,24 +93,39 @@ export class GestionAgent implements OnInit, AfterViewInit {
     }
   }
 
-  // OUVRIR LA MODALE pour Ajouter/Modifier (uniquement le Rôle)
-  openAgentDialog(agent?: Agent) {
+openAgentDialog(agent?: Agent) {
+    // ⭐ Les données passées incluent désormais structure et fonction
     const dialogRef = this.dialog.open(Agentform2, {
-      width: '400px',
-      data: agent ? { ...agent } : null
+        width: '400px',
+        data: agent ? { 
+            ...agent,
+            // Ajoutez un champ 'status' par défaut ou selon votre modèle de données réel
+            status: 'Active' // Exemple, adaptez à votre logique
+        } : null
     });
 
     dialogRef.afterClosed().subscribe(result => {
-      if (result && agent) {
-        // ⭐ LOGIQUE DE MODIFICATION DU RÔLE SEULEMENT
-        this.apiService.updateAgentRole(agent.idAg, result.role).subscribe({
-            next: () => this.loadAgents(),
-            error: (err) => console.error("Échec de la mise à jour du rôle:", err)
-        });
-      } else if (result) {
-        // Logique d'ajout (si votre modale permet l'ajout)
-        this.loadAgents();
-      }
+        if (result && agent) {
+            // ⭐ LOGIQUE DE MODIFICATION COMPLÈTE
+            // 'result' contient { idAg, role, status, structure, fonction }
+            
+            const updateData = {
+                role: result.role,
+                structure: result.structure,
+                fonction: result.fonction,
+                // Si vous voulez mettre à jour le statut, assurez-vous que votre API le supporte
+                status: result.status 
+            };
+            
+            this.apiService.updateAgent(agent.idAg, updateData).subscribe({ // Modification ici
+                next: () => this.loadAgents(),
+                error: (err) => console.error("Échec de la mise à jour de l'agent:", err)
+            });
+        } else if (result) {
+            // Logique d'ajout (si votre modale permet l'ajout)
+            // L'ajout nécessiterait tous les champs: nomAg, prenomAg, sexe, etc.
+            this.loadAgents();
+        }
     });
   }
 

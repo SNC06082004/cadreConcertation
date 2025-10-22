@@ -51,18 +51,6 @@
         </div>
 
         <div class="form-row">
-          <mat-form-field appearance="outline" class="form-field">
-            <mat-label>Identifiant</mat-label>
-            <input matInput formControlName="identifiant" placeholder="alice.d">
-            <mat-icon matSuffix>badge</mat-icon>
-            <mat-error *ngIf="f['identifiant'].touched && f['identifiant'].hasError('required')">
-              L'identifiant est requis.
-            </mat-error>
-             <mat-error *ngIf="f['identifiant'].touched && f['identifiant'].hasError('minlength')">
-              4 caractères minimum.
-            </mat-error>
-          </mat-form-field>
-
            <mat-form-field appearance="outline" class="form-field">
             <mat-label>Email</mat-label>
             <input matInput formControlName="email" type="email" placeholder="alice.d@email.com">
@@ -70,15 +58,15 @@
              <mat-error *ngIf="f['email'].touched && f['email'].hasError('required')">L'email est requis.</mat-error>
             <mat-error *ngIf="f['email'].touched && f['email'].hasError('email')">Email invalide.</mat-error>
           </mat-form-field>
-        </div>
 
-         <mat-form-field appearance="outline" class="full-width">
+          <mat-form-field appearance="outline" class="form-field">
             <mat-label>Téléphone</mat-label>
             <input matInput formControlName="tel" type="tel" placeholder="0612345678">
             <mat-icon matSuffix>phone</mat-icon>
             <mat-error *ngIf="f['tel'].touched && f['tel'].hasError('required')">Le téléphone est requis.</mat-error>
             <mat-error *ngIf="f['tel'].touched && f['tel'].hasError('pattern')">Format invalide.</mat-error>
-        </mat-form-field>
+          </mat-form-field>
+        </div>
 
         <div class="form-row">
           <mat-form-field appearance="outline" class="form-field">
@@ -98,12 +86,20 @@
           <mat-form-field appearance="outline" class="form-field">
             <mat-label>Structure</mat-label>
             <mat-select formControlName="structure">
-              <mat-option value="DRS">DRS</mat-option>
-              <mat-option value="SRH">SRH</mat-option>
-              <mat-option value="DLE">DLE</mat-option>
-              <mat-option value="CCI-SE">CCI-SE</mat-option>
-              <mat-option value="DPE">DPE</mat-option>
-              <mat-option value="CAT">CAT</mat-option>
+              <mat-optgroup label="Directions">
+                <mat-option 
+                  *ngFor="let struct of getDirections()" 
+                  [value]="struct.id">
+                  {{ struct.displayName }}
+                </mat-option>
+              </mat-optgroup>
+              <mat-optgroup label="Services">
+                <mat-option 
+                  *ngFor="let struct of getServices()" 
+                  [value]="struct.id">
+                  {{ struct.displayName }}
+                </mat-option>
+              </mat-optgroup>
             </mat-select>
             <mat-icon matSuffix>business</mat-icon>
             <mat-error *ngIf="f['structure'].touched && f['structure'].hasError('required')">

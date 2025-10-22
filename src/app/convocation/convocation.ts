@@ -7,7 +7,8 @@ import { FormBuilder, FormGroup, FormArray, Validators, FormsModule, ReactiveFor
   imports: [ 
     CommonModule,
     ReactiveFormsModule, 
-    FormsModule    ],
+    FormsModule
+  ],
   templateUrl: './convocation.html',
   styleUrl: './convocation.css'
 })
@@ -19,6 +20,7 @@ export class Convocation implements OnInit {
   selectedFiles: File[] = [];
   signatureChecked: boolean = false;
   formSubmitted: boolean = false;
+  currentYear: number = new Date().getFullYear();
 
   // Texte par défaut du corps de la note
   defaultBodyText = `J'ai l'honneur de convier tous les agents de la DGSI à la première session ordinaire de l'année 2024 de l'assemblée générale, prévue le vendredi 17 Mai 2024 à partir de 08 heures 00 mn dans la salle de réunion de la Direction générale des services informatiques autour de l'ordre du jour suivant :
@@ -39,6 +41,23 @@ export class Convocation implements OnInit {
       objet: ['session ordinaire 2024-01 CD-DGSI', Validators.required],
       bodyText: [this.defaultBodyText, Validators.required]
     });
+  }
+
+  // Formater la date au format français
+  formatDateToFrench(dateString: string): string {
+    if (!dateString) return '';
+    
+    const date = new Date(dateString);
+    const months = [
+      'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
+      'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'
+    ];
+    
+    const day = date.getDate();
+    const month = months[date.getMonth()];
+    const year = date.getFullYear();
+    
+    return `${day} ${month} ${year}`;
   }
 
   onFileChange(event: any) {
@@ -70,7 +89,7 @@ export class Convocation implements OnInit {
     if (this.noteForm.valid) {
       const formData = {
         ...this.noteForm.value,
-        reference: `N° 2024${this.noteForm.value.numero}MEFP/SG/DGSI`,
+        reference: `N° ${this.currentYear}${this.noteForm.value.numero}MEFP/SG/DGSI`,
         destinataire: 'Tous les membres du comité de direction de la DGSI',
         lieu: 'OUAGADOUGOU',
         attachments: this.selectedFiles.map(f => f.name),
@@ -138,7 +157,7 @@ export class Convocation implements OnInit {
   // Méthode pour obtenir la référence complète
   getFullReference(): string {
     const numero = this.noteForm.get('numero')?.value || '___';
-    return `N° 2024${numero}MEFP/SG/DGSI`;
+    return `N° ${this.currentYear}${numero}MEFP/SG/DGSI`;
   }
 
   // Validation des champs
@@ -161,6 +180,4 @@ export class Convocation implements OnInit {
     const control = this.noteForm.get('bodyText');
     return !!(control && control.invalid && control.touched);
   }
-  }
-
-  
+}

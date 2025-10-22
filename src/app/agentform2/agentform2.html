@@ -1,54 +1,56 @@
-   <h1 mat-dialog-title>{{ data ? 'Modifier l\'Agent' : 'Ajouter un Nouvel Agent' }}</h1>
-    
-    <div mat-dialog-content class="form-content">
-      <form [formGroup]="agentForm">
+<h1 mat-dialog-title>{{ data ? 'Modifier l\'Agent' : 'Ajouter un Nouvel Agent' }}</h1>
 
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Prénom</mat-label>
-          <input matInput formControlName="firstName" required>
-          @if (agentForm.get('firstName')?.hasError('required') && agentForm.get('firstName')?.touched) {
-            <mat-error>Le prénom est requis.</mat-error>
-          }
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Nom</mat-label>
-          <input matInput formControlName="lastName" required>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Email</mat-label>
-          <input matInput formControlName="email" type="email" required>
-          @if (agentForm.get('email')?.hasError('email') && agentForm.get('email')?.touched) {
-            <mat-error>Format d'email invalide.</mat-error>
-          }
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Rôle</mat-label>
-          <mat-select formControlName="role" required>
-            <mat-option value="Admin">Administrateur</mat-option>
-            <mat-option value="Manager">Manager</mat-option>
-            <mat-option value="Agent">Agent Standard</mat-option>
-          </mat-select>
-        </mat-form-field>
-
-        @if (data) {
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Statut</mat-label>
-            <mat-select formControlName="status" required>
-              <mat-option value="Active">Actif</mat-option>
-              <mat-option value="Inactive">Inactif</mat-option>
-            </mat-select>
-          </mat-form-field>
+<div mat-dialog-content class="form-content">
+  <form [formGroup]="agentForm">
+  
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Structure (Direction - Service)</mat-label>
+      <mat-select formControlName="structure" required>
+        @for (structure of structuresList; track structure.idServ) {
+          <mat-option [value]="structure.libelleComplet">
+            {{ structure.libelleComplet }}
+          </mat-option>
         }
-        
-      </form>
-    </div>
+      </mat-select>
+      @if (agentForm.get('structure')?.hasError('required') && agentForm.get('structure')?.touched) {
+        <mat-error>La structure est obligatoire.</mat-error>
+      }
+    </mat-form-field>
     
-    <div mat-dialog-actions align="end">
-      <button mat-button (click)="onCancel()">Annuler</button>
-      <button mat-flat-button color="primary" [disabled]="agentForm.invalid" (click)="onSubmit()">
-        <mat-icon>{{ data ? 'save' : 'person_add' }}</mat-icon> {{ data ? 'Sauvegarder' : 'Ajouter' }}
-      </button>
-    </div>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Fonction</mat-label>
+      <mat-select formControlName="fonction" required>
+        @for (fonction of fonctions; track fonction) {
+          <mat-option [value]="fonction">{{ fonction }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Rôle</mat-label>
+      <mat-select formControlName="role" required>
+        <mat-option value="Admin">Administrateur</mat-option>
+        <mat-option value="Manager">Manager</mat-option>
+        <mat-option value="Agent">Agent Standard</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    @if (data) {
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Statut</mat-label>
+        <mat-select formControlName="status" required>
+          <mat-option value="Active">Actif</mat-option>
+          <mat-option value="Inactive">Inactif</mat-option>
+        </mat-select>
+      </mat-form-field>
+    }
+    
+  </form>
+</div>
+
+<div mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()">Annuler</button>
+  <button mat-flat-button color="primary" [disabled]="agentForm.invalid" (click)="onSubmit()">
+    <mat-icon>{{ data ? 'save' : 'person_add' }}</mat-icon> {{ data ? 'Sauvegarder' : 'Ajouter' }}
+  </button>
+</div>

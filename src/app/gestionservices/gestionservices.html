@@ -35,12 +35,15 @@
           </ng-container>
 
           <ng-container matColumnDef="actions">
-            <th mat-header-cell *matHeaderCellDef> Actions </th>
-            <td mat-cell *matCellDef="let element">
-              <button mat-icon-button color="warn" (click)="deleteService(element.idServ)">
-                <mat-icon>delete</mat-icon>
-              </button>
-            </td>
+              <th mat-header-cell *matHeaderCellDef> Actions </th>
+              <td mat-cell *matCellDef="let element">
+                  <button mat-icon-button color="accent" (click)="openAddServiceDialog(element)" title="Modifier le service">
+                      <mat-icon>edit</mat-icon>
+                  </button>
+                  <button mat-icon-button color="warn" (click)="deleteService(element.idServ)" title="Supprimer le service">
+                      <mat-icon>delete</mat-icon>
+                  </button>
+              </td>
           </ng-container>
 
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>

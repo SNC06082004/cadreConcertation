@@ -11,6 +11,8 @@ import { Service } from '../models/service.model';
 // import { GestionApiService } from './services/gestion-api.service';
 import { CommonModule } from '@angular/common';
 import { AccesService } from '../acces-service';
+import { MatDialog } from '@angular/material/dialog';
+import { Serviceform2 } from '../serviceform2/serviceform2';
 
 @Component({
   selector: 'app-gestionservices',
@@ -22,11 +24,11 @@ import { AccesService } from '../acces-service';
   styleUrl: './gestionservices.css'
 })
 export class Gestionservices implements OnInit{
+  private apiService = inject(AccesService);
+    private dialog = inject(MatDialog); // 👈 Injection
     // Colonnes à afficher : 'directionLibelle' suppose que votre API Sequelize renvoie la direction associée
   displayedColumns: string[] = ['id', 'nom', 'directionId', 'directionLibelle', 'actions'];
   dataSource!: MatTableDataSource<Service>;
-
-  private apiService = inject(AccesService);
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
@@ -58,12 +60,36 @@ export class Gestionservices implements OnInit{
     }
   }
 
-  openAddServiceDialog(): void {
-    // Logique pour ouvrir un dialogue d'ajout de Service
-    // (doit permettre de choisir la 'directionId' parmi les Directions existantes)
-    console.log('Ajouter un Service...');
-    // Après ajout réussi, appeler this.loadServices();
-  }
+// Mise à jour de la signature pour gérer l'ajout et la modification
+openAddServiceDialog(service?: Service): void {
+    const dialogRef = this.dialog.open(Serviceform2, {
+        width: '350px',
+        data: service || null // Passe l'objet service pour modification
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+        if (!result) return;
+
+        // Le résultat contient { idServ, libelleServ, idDc }
+        const { idServ, libelleServ, idDc } = result;
+
+        if (service) {
+            // ⭐ Cas 1: MODIFICATION
+            const updateData = { libelleServ, idDc };
+            this.apiService.updateService(idServ, updateData).subscribe({
+                next: () => this.loadServices(),
+                error: (err) => console.error("Échec de la modification:", err)
+            });
+        } else {
+            // Cas 2: AJOUT
+            const addData = { libelleServ, idDc }; // L'idServ est généré par le backend
+            this.apiService.addService(addData).subscribe({
+                next: () => this.loadServices(),
+                error: (err) => console.error("Échec de l'ajout:", err)
+            });
+        }
+    });
+}
 
   deleteService(id: number): void {
     if (confirm(`Êtes-vous sûr de vouloir supprimer le service avec l'ID ${id}?`)) {

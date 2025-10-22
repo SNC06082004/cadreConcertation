@@ -15,7 +15,18 @@ import { MatSelectModule } from '@angular/material/select';
 import { Router, RouterLink } from '@angular/router';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { Api } from '../api';
+import { AgentApiService } from '../agent.sevice.crud';  // ⭐ Import corrigé
+
+/**
+ * Interface pour les structures (Direction/Service)
+ */
+interface Structure {
+  id: string; // Format: "D-1" ou "S-5"
+  type: 'direction' | 'service';
+  libelle: string;
+  displayName: string;
+  idDirection?: number;
+}
 
 /**
  * Validateur personnalisé pour vérifier que deux champs sont identiques.
@@ -70,11 +81,14 @@ export class Inscription implements OnInit, OnDestroy {
   passwordStrength = 0;
   passwordStrengthColor: 'warn' | 'accent' | 'primary' = 'warn';
   
+  // ⭐ AJOUT: Propriété pour stocker les structures
+  structures: Structure[] = [];
+  
   private passwordSubscription!: Subscription;
 
   constructor(
     private fb: FormBuilder,
-    private apiService: Api,
+    private apiService: AgentApiService, // ⭐ Nom corrigé
     private router: Router,
     private snackBar: MatSnackBar
   ) {}
@@ -85,14 +99,16 @@ export class Inscription implements OnInit, OnDestroy {
       prenom: ['', Validators.required],
       sexe: ['', Validators.required],
       region: ['Centre', Validators.required], // Valeur par défaut "Centre"
-      identifiant: ['', [Validators.required, Validators.minLength(4)]],
       email: ['', [Validators.required, Validators.email]],
       tel: ['', [Validators.required, Validators.pattern('^[0-9]{8,12}$')]],
       fonction: ['', Validators.required],
-      structure: ['', Validators.required],
-      password: ['', [Validators.required, Validators.minLength(6)]], // Validation simplifiée
+      structure: ['', Validators.required], // ⭐ Contiendra l'ID de la structure
+      password: ['', [Validators.required, Validators.minLength(6)]],
       confirmPassword: ['', Validators.required],
     }, { validators: passwordMatchValidator });
+
+    // ⭐ Charger les structures pour le ComboBox
+    this.loadStructures();
 
     const passwordControl = this.inscriptionForm.get('password');
     if (passwordControl) {
@@ -106,6 +122,25 @@ export class Inscription implements OnInit, OnDestroy {
     if (this.passwordSubscription) {
       this.passwordSubscription.unsubscribe();
     }
+  }
+
+  // ⭐ NOUVELLE MÉTHODE: Charger les structures depuis l'API
+  loadStructures(): void {
+    this.apiService.getServiceStructures().subscribe({
+      next: (data: Structure[]) => {
+        this.structures = data;
+        console.log('✅ Structures chargées:', this.structures);
+      },
+      error: (error: any) => {
+        console.error('❌ Erreur lors du chargement des structures:', error);
+        this.snackBar.open('Erreur lors du chargement des structures', 'Fermer', {
+          duration: 3000,
+          horizontalPosition: 'center',
+          verticalPosition: 'top',
+          panelClass: ['error-snackbar']
+        });
+      }
+    });
   }
 
   updatePasswordStrength(password: string): void {
@@ -131,6 +166,16 @@ export class Inscription implements OnInit, OnDestroy {
   
   get f() { return this.inscriptionForm.controls; }
 
+  // ⭐ Filtrer uniquement les Directions
+  getDirections(): Structure[] {
+    return this.structures.filter(s => s.type === 'direction');
+  }
+
+  // ⭐ Filtrer uniquement les Services
+  getServices(): Structure[] {
+    return this.structures.filter(s => s.type === 'service');
+  }
+
   onSubmit(): void {
     if (this.inscriptionForm.invalid) {
       this.inscriptionForm.markAllAsTouched();
@@ -146,11 +191,10 @@ export class Inscription implements OnInit, OnDestroy {
       prenom: formData.prenom,
       sexe: formData.sexe,
       region: formData.region,
-      identifiant: formData.identifiant,
       email: formData.email,
       tel: formData.tel,
       fonction: formData.fonction,
-      structure: formData.structure,
+      structure: formData.structure, // ⭐ Envoie l'ID de la structure
       password: formData.password
     };
 

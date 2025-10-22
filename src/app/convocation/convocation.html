@@ -14,7 +14,7 @@
     </div>
     <div class="header-right">
       <p class="country">BURKINA FASO</p>
-      <p class="devise"><em>Unité - Progrès - Justice</em></p>
+      <p class="devise"><em>La Patrie ou la Mort, nous Vaincrons</em></p>
       <p class="separator">-------------------</p>
     </div>
   </header>
@@ -22,13 +22,13 @@
   <!-- === LIGNE NUMÉRO ET DATE === -->
   <section class="reference-line">
     <div class="numero-section">
-      <span class="label">N° 2024</span>
+      <span class="label">N° {{ currentYear }}</span>
       <input type="text" formControlName="numero" placeholder="___" class="numero-input" />
       <span class="ref">MEFP/SG/DGSI</span>
     </div>
     <div class="date-section">
-      <span>Ouagadougou le </span>
-      <input type="date" formControlName="date" class="date-input" />
+      <span>Ouagadougou, le {{ formatDateToFrench(noteForm.get('date')?.value) }}</span>
+      <input type="date" formControlName="date" class="date-input" style="display: none;" />
     </div>
   </section>
 
@@ -42,7 +42,9 @@
 
   <!-- === OBJET === -->
   <div class="objet-section">
-    <p><strong><u>Objet :</u></strong> <input type="text" formControlName="objet" placeholder="session ordinaire 2024-01 AG-DGSI" class="objet-input" /></p>
+    <p><strong><u>Objet :</u></strong> 
+      <input type="text" formControlName="objet" placeholder="session ordinaire 2024-01 AG-DGSI" class="objet-input" />
+    </p>
   </div>
 
   <!-- === PIÈCES JOINTES === -->
@@ -52,7 +54,6 @@
       <em>(Transmises par mail) :</em>
     </p>
     
-    <!-- Zone d'upload pour l'admin -->
     <div class="file-upload-area">
       <input 
         type="file" 
@@ -67,14 +68,13 @@
       </label>
     </div>
     
-    <!-- Liste des fichiers (avec tirets) -->
     <ul class="files-list">
       <li *ngFor="let file of selectedFiles; let i = index" class="file-item">
         <span class="file-dash">–</span>
         <span class="file-name"><em>{{ file.name }}</em></span>
         <button type="button" class="remove-file-btn" (click)="removeFile(i)">✕</button>
       </li>
-      <!-- Fichiers par défaut affichés -->
+
       <li class="file-item-default" *ngIf="selectedFiles.length === 0">
         <span class="file-dash">–</span>
         <span class="file-name"><em>Compte rendu de la dernière Assemblée Générale de la DGSI</em></span>
@@ -93,23 +93,15 @@
   <!-- === CORPS ÉDITABLE === -->
   <div class="body-text">
     <div class="textarea-wrapper">
+      <!-- Zone d'édition -->
       <textarea 
         formControlName="bodyText" 
         class="body-textarea"
-        rows="14"
+        rows="17"
         placeholder="Saisissez le contenu de la note ici..."
       ></textarea>
-    </div>
-  </div>
 
-  <!-- === DISPOSITIONS === -->
-  <div class="dispositions-section">
-    <p class="dispositions-title"><em>– Les dispositions suivantes sont à observer :</em></p>
-    
-    <div class="dispositions-content">
-      <p class="disposition-item"><em>– Chaque responsable de dossier inscrit à l'ordre du jour rédigera les documents y afférents et les transmettra à tous les membres de l'AG par courrier électronique dans les délais indiqués ; tout autre document joint comme source d'information ou de vérification serait le bienvenu ;</em></p>
-      
-      <p class="disposition-item"><em>– L'échéance de transmission de tous les documents est le jeudi 15 Mai 2024 à 12h.</em></p>
+
     </div>
   </div>
 

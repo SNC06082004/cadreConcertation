@@ -57,11 +57,17 @@
             class="w-4 h-4 rounded-full"
             [style.background-color]="item.value.couleur"
           ></div>
-          <span class="text-sm text-gray-700">
-            {{ item.value.nom }} ({{ obtenirNomFrequence(item.value.frequence) }})
-          </span>
+          <span class="text-sm text-gray-700">{{ item.value.nom }}</span>
         </div>
       }
+      <div class="flex items-center gap-2">
+        <div class="w-4 h-4 rounded-full bg-orange-400"></div>
+        <span class="text-sm text-gray-700">Jour férié</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="w-4 h-4 rounded-full bg-red-500"></div>
+        <span class="text-sm text-gray-700">Session extraordinaire</span>
+      </div>
     </div>
   </div>
 
@@ -90,22 +96,27 @@
             <div class="grid grid-cols-7 gap-1">
               @for (jour of obtenirJoursDuMois(mois); track $index) {
                 <div
+                  (click)="clicSurDate(jour.date, jour.horseMois)"
                   [class]="'min-h-8 p-1 border rounded text-center ' + 
                     (jour.horseMois ? 'bg-gray-50 text-gray-400' : 'bg-white') +
-                    (estAujourdhui(jour.date) ? ' ring-2 ring-blue-500' : '')"
+                    (jour.estFerie ? ' bg-orange-100 border-orange-400' : '') +
+                    (jour.estDimanche && !jour.horseMois ? ' bg-gray-100' : '') +
+                    (estAujourdhui(jour.date) ? ' ring-2 ring-blue-500' : '') +
+                    (modeEdition && !jour.horseMois && !jour.estDimanche && !jour.estFerie ? ' cursor-pointer hover:bg-blue-50' : '')"
+                  [title]="jour.estFerie ? obtenirJourFeriePourDate(jour.date)?.raison : ''"
                 >
                   <div class="text-xs">
                     {{ jour.date.getDate() }}
                   </div>
                   <div class="flex flex-wrap gap-1 justify-center mt-1">
-                    @for (event of obtenirEvenementsPourDate(jour.date); track event.id) {
+                    @for (cadre of obtenirCadresPourDate(jour.date); track cadre.idCa) {
                       <button
-                        (click)="selectionnerEvenement(event)"
+                        (click)="selectionnerCadre(cadre); $event.stopPropagation()"
                         class="w-4 h-4 rounded-full text-white text-xs font-bold flex items-center justify-center hover:opacity-80 transition-opacity"
-                        [style.background-color]="TYPES_CONCERTATION[event.type].couleur"
-                        [title]="event.titre + ' #' + event.numero"
+                        [style.background-color]="cadre.estExtraordinaire ? '#EF4444' : TYPES_CONCERTATION[cadre.type].couleur"
+                        [title]="cadre.session + ' #' + cadre.numero"
                       >
-                        {{ event.numero }}
+                        {{ cadre.numero }}
                       </button>
                     }
                   </div>
@@ -119,32 +130,14 @@
 
     <!-- PANNEAU LATÉRAL -->
     <div class="space-y-4">
-      
-      <!-- PANNEAU D'AJOUT (MODE ÉDITION) -->
-      @if (modeEdition) {
-        <div class="bg-white rounded-lg shadow-md p-4">
-          <h3 class="font-semibold mb-3 text-gray-700">Ajouter un événement</h3>
-          <div class="space-y-2">
-            @for (item of obtenirTypesConcertationArray(); track item.key) {
-              <button
-                (click)="ajouterEvenement(item.key)"
-                class="w-full px-3 py-2 rounded-lg text-white text-sm flex items-center gap-2 hover:opacity-90 transition-opacity"
-                [style.background-color]="item.value.couleur"
-              >
-                ➕ {{ item.value.nom }}
-              </button>
-            }
-          </div>
-        </div>
-      }
 
-      <!-- DÉTAILS DE L'ÉVÉNEMENT SÉLECTIONNÉ -->
-      @if (eventSelectionne) {
+      <!-- DÉTAILS DU CADRE SÉLECTIONNÉ -->
+      @if (cadreSelectionne) {
         <div class="bg-white rounded-lg shadow-md p-4">
           <div class="flex justify-between items-start mb-3">
             <h3 class="font-semibold text-gray-700">Détails</h3>
             <button
-              (click)="fermerDetailsEvenement()"
+              (click)="fermerDetailsCadre()"
               class="text-gray-400 hover:text-gray-600"
             >
               ✕
@@ -155,30 +148,36 @@
               <div class="flex items-center gap-2 mb-2">
                 <div
                   class="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-bold"
-                  [style.background-color]="TYPES_CONCERTATION[eventSelectionne.type].couleur"
+                  [style.background-color]="cadreSelectionne.estExtraordinaire ? '#EF4444' : TYPES_CONCERTATION[cadreSelectionne.type].couleur"
                 >
-                  {{ eventSelectionne.numero }}
+                  {{ cadreSelectionne.numero }}
                 </div>
-                <span class="font-medium text-gray-700">
-                  {{ eventSelectionne.titre }}
-                </span>
+                <div>
+                  <span class="font-medium text-gray-700 block">
+                    {{ TYPES_CONCERTATION[cadreSelectionne.type].nom }}
+                  </span>
+                  <span class="text-xs" [class]="cadreSelectionne.estExtraordinaire ? 'text-red-600' : 'text-gray-500'">
+                    {{ cadreSelectionne.estExtraordinaire ? '🔴 Extraordinaire' : '⚪ Ordinaire' }}
+                  </span>
+                </div>
               </div>
               <p class="text-sm text-gray-600">
-                {{ formaterDate(eventSelectionne.date) }}
+                {{ formaterDate(cadreSelectionne.dateConcertation) }}
               </p>
             </div>
 
             @if (modeEdition) {
               <div class="space-y-2 pt-3 border-t">
+                <label class="text-xs text-gray-600">Modifier la date :</label>
                 <input
                   type="date"
-                  [value]="obtenirDateISO(eventSelectionne.date)"
-                  (change)="modifierDateEvenement(eventSelectionne.id, $any($event.target).value)"
+                  [value]="obtenirDateISO(cadreSelectionne.dateConcertation)"
+                  (change)="modifierDateCadre(cadreSelectionne.idCa, $any($event.target).value)"
                   class="w-full px-3 py-2 border rounded-lg text-sm"
                 />
-                @if (eventSelectionne.personnalise) {
+                @if (cadreSelectionne.estExtraordinaire) {
                   <button
-                    (click)="supprimerEvenement(eventSelectionne.id)"
+                    (click)="supprimerCadre(cadreSelectionne.idCa)"
                     class="w-full px-3 py-2 bg-red-500 text-white rounded-lg text-sm flex items-center justify-center gap-2 hover:bg-red-600 transition-colors"
                   >
                     🗑️ Supprimer
@@ -190,27 +189,61 @@
         </div>
       }
 
-      <!-- LISTE DES PROCHAINS ÉVÉNEMENTS -->
+      <!-- AIDE MODE ÉDITION -->
+      @if (modeEdition) {
+        <div class="bg-blue-50 rounded-lg border border-blue-200 p-4">
+          <h3 class="font-semibold text-blue-800 mb-2">💡 Mode Édition</h3>
+          <p class="text-sm text-blue-700">
+            Cliquez sur une date pour programmer un cadre extraordinaire.
+            Les dates invalides (dimanches et jours fériés) sont grisées.
+          </p>
+        </div>
+      }
+
+      <!-- JOURS FÉRIÉS -->
       <div class="bg-white rounded-lg shadow-md p-4">
-        <h3 class="font-semibold mb-3 text-gray-700">Prochains événements</h3>
+        <h3 class="font-semibold mb-3 text-gray-700">🎉 Jours fériés</h3>
+        <div class="space-y-2 max-h-64 overflow-y-auto">
+          @for (ferie of joursFeries; track ferie.id) {
+            <div class="flex items-start gap-2 p-2 bg-orange-50 rounded">
+              <div class="w-2 h-2 mt-1 rounded-full bg-orange-400 flex-shrink-0"></div>
+              <div class="flex-1">
+                <div class="text-sm font-medium text-gray-700">
+                  {{ ferie.jour }} {{ MOIS[ferie.mois - 1] }}
+                </div>
+                <div class="text-xs text-gray-600">
+                  {{ ferie.raison }}
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- PROCHAINS CADRES -->
+      <div class="bg-white rounded-lg shadow-md p-4">
+        <h3 class="font-semibold mb-3 text-gray-700">📅 Prochains cadres</h3>
         <div class="space-y-2 max-h-96 overflow-y-auto">
-          @for (event of obtenirProchainsEvenements(); track event.id) {
+          @for (cadre of obtenirProchainsEvenements(); track cadre.idCa) {
             <button
-              (click)="selectionnerEvenement(event)"
+              (click)="selectionnerCadre(cadre)"
               class="w-full text-left p-2 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
             >
               <div
                 class="w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
-                [style.background-color]="TYPES_CONCERTATION[event.type].couleur"
+                [style.background-color]="cadre.estExtraordinaire ? '#EF4444' : TYPES_CONCERTATION[cadre.type].couleur"
               >
-                {{ event.numero }}
+                {{ cadre.numero }}
               </div>
               <div class="flex-1 min-w-0">
                 <div class="text-sm font-medium text-gray-700 truncate">
-                  {{ event.titre }}
+                  {{ TYPES_CONCERTATION[cadre.type].nom }}
+                  <span class="text-xs" [class]="cadre.estExtraordinaire ? 'text-red-600' : 'text-gray-500'">
+                    ({{ cadre.estExtraordinaire ? 'Extra' : 'Ord' }})
+                  </span>
                 </div>
                 <div class="text-xs text-gray-500">
-                  {{ formaterDateCourte(event.date) }}
+                  {{ formaterDateCourte(cadre.dateConcertation) }}
                 </div>
               </div>
             </button>

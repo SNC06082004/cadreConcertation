@@ -1,0 +1,34 @@
+<h1 mat-dialog-title>Ajouter un Nouveau Service</h1>
+
+<div mat-dialog-content class="form-content">
+  <form [formGroup]="serviceForm">
+    
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Nom du Service</mat-label>
+      <input matInput formControlName="libelleServ" required placeholder="Ex: Informatique">
+      @if (serviceForm.get('libelleServ')?.hasError('required') && serviceForm.get('libelleServ')?.touched) {
+        <mat-error>Le nom du service est obligatoire.</mat-error>
+      }
+    </mat-form-field>
+    
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Direction de rattachement</mat-label>
+      <mat-select formControlName="idDc" required>
+        @for (direction of directions; track direction.idDc) {
+          <mat-option [value]="direction.idDc">{{ direction.libelleDir }}</mat-option>
+        }
+      </mat-select>
+      @if (serviceForm.get('idDc')?.hasError('required') && serviceForm.get('idDc')?.touched) {
+        <mat-error>La sélection d'une direction est obligatoire.</mat-error>
+      }
+    </mat-form-field>
+
+  </form>
+</div>
+
+<div mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()">Annuler</button>
+  <button mat-flat-button color="primary" [disabled]="serviceForm.invalid" (click)="onSubmit()">
+    <mat-icon>add</mat-icon> Ajouter
+  </button>
+</div>

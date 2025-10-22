@@ -25,12 +25,15 @@
           </ng-container>
 
           <ng-container matColumnDef="actions">
-            <th mat-header-cell *matHeaderCellDef> Actions </th>
-            <td mat-cell *matCellDef="let element">
-              <button mat-icon-button color="warn" (click)="deleteDirection(element.idDc)">
-                <mat-icon>delete</mat-icon>
-              </button>
-            </td>
+              <th mat-header-cell *matHeaderCellDef> Actions </th>
+              <td mat-cell *matCellDef="let element">
+                  <button mat-icon-button color="accent" (click)="openAddDirectionDialog(element)" title="Modifier la direction">
+                      <mat-icon>edit</mat-icon>
+                  </button>
+                  <button mat-icon-button color="warn" (click)="deleteDirection(element.idDc)" title="Supprimer la direction">
+                      <mat-icon>delete</mat-icon>
+                  </button>
+              </td>
           </ng-container>
 
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>

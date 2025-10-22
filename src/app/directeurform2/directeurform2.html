@@ -1,0 +1,20 @@
+<h1 mat-dialog-title>{{ data ? 'Modifier la Direction' : 'Ajouter une Nouvelle Direction' }}</h1>
+
+<div mat-dialog-content class="form-content">
+  <form [formGroup]="directionForm">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Libellé de la Direction</mat-label>
+      <input matInput formControlName="libelleDir" required placeholder="Ex: Direction Financière">
+      @if (directionForm.get('libelleDir')?.hasError('required') && directionForm.get('libelleDir')?.touched) {
+        <mat-error>Le libellé est obligatoire.</mat-error>
+      }
+    </mat-form-field>
+  </form>
+</div>
+
+<div mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()">Annuler</button>
+  <button mat-flat-button color="primary" [disabled]="directionForm.invalid" (click)="onSubmit()">
+    <mat-icon>{{ data ? 'save' : 'add' }}</mat-icon> {{ data ? 'Sauvegarder' : 'Ajouter' }}
+  </button>
+</div>

@@ -20,5 +20,12 @@ export interface Service {
    * Il est souvent inclus dans la réponse API (join Sequelize) pour afficher le libellé.
    * Le '?' indique qu'il est facultatif et peut être absent.
    */
-  direction?: Direction; 
+  direction?: { // Objet inclus par Sequelize dans la route GET
+    libelleDir: string;
+  };
+  //direction?: Direction; 
 }
+export type ServiceCreationData = {
+  libelleServ: string;
+  idDc: number;
+};
